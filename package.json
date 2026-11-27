@@ -1,0 +1,24 @@
+{
+  "name": "visitor-management-app",
+  "version": "1.0.0",
+  "description": "見学者・アンケート・追客管理Webアプリケーション",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sh2012wk-code/visitor-management-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sh2012wk-code/visitor-management-app/issues"
+  },
+  "homepage": "https://github.com/sh2012wk-code/visitor-management-app#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

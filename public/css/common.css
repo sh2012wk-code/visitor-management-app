@@ -1,0 +1,64 @@
+/* 共通カラー */
+:root {
+    --color-primary: #2563eb;
+    --color-header: #23364d;
+    --color-background: #f4f6f9;
+    --color-text: #263548;
+    --color-border: #d1d5db;
+    --color-white: #ffffff;
+}
+
+/* 共通設定 */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, "Hiragino Sans", Meiryo, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    line-height: 1.6;
+}
+
+/* ヘッダー */
+header {
+    background-color: var(--color-header);
+    color: var(--color-white);
+    padding: 16px 32px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+/* メインコンテンツ */
+main {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* 共通ボタン */
+button {
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+/* 共通入力欄 */
+input[type="text"] {
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-size: 14px;
+}
