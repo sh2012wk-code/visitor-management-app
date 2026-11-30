@@ -91,3 +91,8 @@ searchForm.addEventListener("reset", () => {
     renderVisitors(visitors);
 });
 
+const createButton = document.getElementById("create-button");
+
+createButton.addEventListener("click", () => {
+    window.location.href = "/visitor-form.html";
+});
