@@ -10,4 +10,6 @@ fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
 const db = new DatabaseSync(dbPath);
 
+db.exec("PRAGMA foreign_keys = ON");
+
 module.exports = db;
