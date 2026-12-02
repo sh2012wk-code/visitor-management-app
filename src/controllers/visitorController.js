@@ -1,3 +1,5 @@
+// HTTPリクエスト・レスポンス処理
+
 const visitorService = require("../services/visitorService");
 
 function getVisitors(req, res) {
@@ -15,6 +17,41 @@ function getVisitors(req, res) {
     }
 }
 
+/**
+ * 見学者の新規登録リクエストを処理する。
+ *
+ * @param {object} req - HTTPリクエスト
+ * @param {object} res - HTTPレスポンス
+ */
+function createVisitor(req, res) {
+    try {
+        // リクエストボディをService層へ渡し、登録IDを取得
+        const id = visitorService.createVisitor(req.body);
+
+        res.status(201).json({
+            id: id,
+            message: "見学者情報を登録しました。"
+        });
+
+    } catch (error) {
+
+        // 入力エラーの場合は400を返す
+        if (error instanceof visitorService.ValidationError) {
+            return res.status(400).json({
+                message: error.message
+            });
+        }
+
+        // 予期しないエラーの詳細はサーバー側に記録する
+        console.error(error);
+
+        res.status(500).json({
+            message: "見学者情報の登録に失敗しました。"
+        });
+    }
+}
+
 module.exports = {
-    getVisitors
+    getVisitors,
+    createVisitor
 };

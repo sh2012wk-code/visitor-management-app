@@ -31,25 +31,33 @@
                 <div class="form-group">
                     <label for="name">氏名 ＊</label>
                     <input type="text" id="name"
-                           name="name" maxlength="50" required>
+                           name="name" maxlength="50" required
+                           aria-describedby="name-error">
+                    <p id="name-error" class="field-error"></p>
                 </div>
 
                 <div class="form-group">
                     <label for="name-kana">フリガナ</label>
                     <input type="text" id="name-kana"
-                           name="nameKana" maxlength="100">
+                           name="nameKana" maxlength="100"
+                           aria-describedby="name-kana-error">
+                    <p id="name-kana-error" class="field-error"></p>
                 </div>
 
                 <div class="form-group">
                     <label for="phone">電話番号</label>
                     <input type="tel" id="phone"
-                           name="phone" maxlength="20">
+                           name="phone" maxlength="20"
+                           aria-describedby="phone-error">
+                    <p id="phone-error" class="field-error"></p>
                 </div>
 
                 <div class="form-group">
                     <label for="email">メールアドレス</label>
                     <input type="email" id="email"
-                           name="email" maxlength="254">
+                           name="email" maxlength="254"
+                           aria-describedby="email-error">
+                    <p id="email-error" class="field-error"></p>
                 </div>
 
             </section>
@@ -60,45 +68,57 @@
                 <div class="form-group">
                     <label for="scheduled-date">見学予定日 ＊</label>
                     <input type="date" id="scheduled-date"
-                           name="scheduledDate" required>
+                           name="scheduledDate" required
+                           aria-describedby="scheduled-date-error">
+                    <p id="scheduled-date-error" class="field-error"></p>
                 </div>
             
                 <div class="form-group">
                     <label for="actual-visit-date">実際の見学日</label>
                     <input type="date" id="actual-visit-date"
-                           name="actualVisitDate">
+                           name="actualVisitDate"
+                           aria-describedby="actual-visit-date-error">
+                    <p id="actual-visit-date-error" class="field-error"></p>
                 </div>
             
                 <div class="form-group">
                     <label for="staff-name">担当者 ＊</label>
                     <input type="text" id="staff-name"
-                           name="staffName" maxlength="50" required>
+                           name="staffName" maxlength="50" required
+                           aria-describedby="staff-name-error">
+                    <p id="staff-name-error" class="field-error"></p>
                 </div>
             
                 <div class="form-group">
                     <label for="visit-status">見学ステータス ＊</label>
-                    <select id="visit-status" name="visitStatus" required>
+                    <select id="visit-status" name="visitStatus" required
+                        aria-describedby="visit-status-error">
                         <option value="">選択してください</option>
                         <option value="見学予定">見学予定</option>
                         <option value="見学済">見学済</option>
                         <option value="キャンセル">キャンセル</option>
                     </select>
+                    <p id="visit-status-error" class="field-error"></p>
                 </div>
             
                 <div class="form-group">
                     <label for="followup-status">追客ステータス ＊</label>
-                    <select id="followup-status" name="followupStatus" required>
+                    <select id="followup-status" name="followupStatus" required
+                        aria-describedby="followup-status-error">
                         <option value="">選択してください</option>
                         <option value="未対応">未対応</option>
                         <option value="対応中">対応中</option>
                         <option value="対応済み">対応済み</option>
                     </select>
+                    <p id="followup-status-error" class="field-error"></p>
                 </div>
             
                 <div class="form-group">
                     <label for="next-followup-date">次回対応予定日</label>
                     <input type="date" id="next-followup-date"
-                           name="nextFollowupDate">
+                           name="nextFollowupDate"
+                           aria-describedby="next-followup-date-error">
+                    <p id="next-followup-date-error" class="field-error"></p>
                 </div>
             
             </section>
@@ -113,9 +133,11 @@
                               name="remarks"
                               maxlength="500"
                               rows="5"
-                              placeholder="備考を入力してください。"></textarea>
+                              placeholder="備考を入力してください。"
+                              aria-describedby="remarks-count remarks-error"></textarea>
                 
                     <p id="remarks-count">0 / 500文字</p>
+                    <p id="remarks-error" class="field-error"></p>
                 </div>
 
             </section>

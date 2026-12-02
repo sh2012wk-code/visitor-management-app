@@ -131,8 +131,36 @@ main {
     display: none;
 }
 
+/* 登録処理中のボタンの表示 */
+#save-button:disabled {
+    background-color: #9ca3af;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* 入力項目ごとのエラーメッセージ */
+.field-error {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #b91c1c;
+    line-height: 1.5;
+}
+
+/* エラーメッセージがない場合は非表示にする */
+.field-error:empty {
+    display: none;
+}
+
+/* 入力エラーが発生した項目を強調する */
+.form-group input[aria-invalid="true"],
+.form-group select[aria-invalid="true"],
+.form-group textarea[aria-invalid="true"] {
+    border-color: #dc2626;
+}
+
 @media (max-width: 600px) {
     .form-section {
         grid-template-columns: 1fr;
     }
 }
+
