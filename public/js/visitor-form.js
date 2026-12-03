@@ -1,3 +1,15 @@
+/**
+ * 見学者登録・編集画面の制御
+ *
+ * 【主な処理】
+ * ・フォームの入力チェック
+ * ・入力エラーの表示・解除
+ * ・備考欄の文字数カウント
+ * ・新規登録APIとの通信
+ * ・登録ボタンの状態管理
+ * ・一覧画面への画面遷移
+ */
+
 const cancelButton = document.getElementById("cancel-button");
 const visitorForm = document.getElementById("visitor-form");
 
@@ -5,8 +17,6 @@ cancelButton.addEventListener("click", () => { //キャンセルボタンをク�
     window.location.href = "/"; //見学者一覧画面に戻る
 });
 
-const nameInput = document.getElementById("name");
-const staffNameInput = document.getElementById("staff-name");
 const visitStatusInput = document.getElementById("visit-status");
 const actualVisitDateInput = document.getElementById("actual-visit-date");
 const formError = document.getElementById("form-error");
@@ -60,6 +70,141 @@ function clearAllFieldErrors() {
     }
 }
 
+/**
+ * 指定した入力項目のバリデーションを行う。
+ *
+ * @param {HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement} field - チェック対象の入力要素
+ * @returns {string} エラーメッセージ、正常時は空文字
+ */
+function getFieldError(field) {
+    const value = field.value.trim();
+
+    // label要素から項目名を取得する
+    const label = field.labels[0].textContent
+        .replace("＊", "").trim();
+
+    // 不正な日付などの入力チェック
+    if (field.validity.badInput) {
+        return `${label}に正しい値を入力してください。`;
+    }
+
+    // 必須入力チェック
+    if (field.required && value === "") {
+        if (field.tagName === "SELECT") {
+            return `${label}を選択してください。`;
+        }
+
+        return `${label}を入力してください。`;
+    }
+
+    // 最大文字数チェック
+    if (field.validity.tooLong) {
+        return `${label}は${field.maxLength}文字以内で入力してください。`;
+    }
+
+    // メールアドレスの形式チェック
+    if (field.id === "email" && value !== "") {
+        if (
+            field.validity.typeMismatch ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+        ) {
+            return "メールアドレスの形式が正しくありません。";
+        }
+    }
+
+    // 日付の形式チェック
+    if (field.type === "date" && value !== "") {
+        if (
+            !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+            value.startsWith("0000-")
+        ) {
+            return `${label}に正しい日付を入力してください。`;
+        }
+    }
+
+    // 見学済の場合は実際の見学日を必須とする
+    if (
+        field.id === "actual-visit-date" &&
+        visitStatusInput.value === "見学済" &&
+        value === ""
+    ) {
+        return "見学済の場合は、実際の見学日を入力してください。";
+    }
+
+    // 入力エラーがない場合
+    return "";
+}
+
+/**
+ * フォーム内のすべての入力項目をチェックする。
+ *
+ * @returns {boolean} すべて正常な場合はtrue、エラーがある場合はfalse
+ */
+function validateForm() {
+    // 前回のエラー表示を解除する
+    clearAllFieldErrors();
+
+    // フォーム内のすべての入力要素を取得する
+    const fields = visitorForm.querySelectorAll(
+        "input, select, textarea"
+    );
+
+    // 最初にエラーが発生した入力要素を保持する
+    let firstInvalidField = null;
+
+    for (const field of fields) {
+        // 入力値をチェックし、エラーメッセージを取得する
+        const message = getFieldError(field);
+
+        if (message !== "") {
+            showFieldError(field.id, message);
+
+            // 最初のエラー項目のみ保持する
+            if (firstInvalidField === null) {
+                firstInvalidField = field;
+            }
+        }
+    }
+
+    // エラーが存在する場合は最初の入力欄へ移動する
+    if (firstInvalidField !== null) {
+        firstInvalidField.focus();
+        return false;
+    }
+
+    return true;
+}
+
+// エラー表示中の入力項目を変更した際に再チェックする
+visitorForm.addEventListener("input", (event) => {
+    const field = event.target; // 標準プロパティ
+
+    // エラー表示中の項目のみ再チェックする
+    if (field.getAttribute("aria-invalid") === "true") {
+        const message = getFieldError(field);
+
+        if (message === "") {
+            clearFieldError(field.id);
+        } else {
+            showFieldError(field.id, message);
+        }
+    }
+
+    // 見学ステータス変更時は実際の見学日も再チェックする
+    if (
+        field.id === "visit-status" &&
+        actualVisitDateInput.getAttribute("aria-invalid") === "true"
+    ) {
+        const message = getFieldError(actualVisitDateInput);
+
+        if (message === "") {
+            clearFieldError(actualVisitDateInput.id);
+        } else {
+            showFieldError(actualVisitDateInput.id, message);
+        }
+    }
+});
+
 visitorForm.addEventListener("submit", async (event) => {
     event.preventDefault(); //ブラウザ標準の処理を停止
 
@@ -70,30 +215,10 @@ visitorForm.addEventListener("submit", async (event) => {
 
     formError.textContent = "";
 
-    if (nameInput.value.trim() === "") {
-        formError.textContent = "氏名を入力してください。";
-        nameInput.focus();
+    // 入力エラーがある場合はAPIへの送信を中止する(boolean)
+    if (!validateForm()) {
         return;
     }
-
-    if (staffNameInput.value.trim() === "") {
-        formError.textContent = "担当者を入力してください。";
-        staffNameInput.focus();
-        return;
-    }
-
-    if (
-        visitStatusInput.value === "見学済" &&
-        actualVisitDateInput.value === ""
-    ) {
-        formError.textContent =
-            "見学済の場合は、実際の見学日を入力してください。";
-
-        actualVisitDateInput.focus();
-        return;
-    }
-
-    console.log("入力チェックに成功しました。");
 
     // フォーム内の入力データを取得する
     const formData = new FormData(visitorForm);
@@ -149,6 +274,8 @@ visitorForm.addEventListener("submit", async (event) => {
         }
     }
 });
+
+
 
 const remarksInput = document.getElementById("remarks");
 const remarksCount = document.getElementById("remarks-count");
