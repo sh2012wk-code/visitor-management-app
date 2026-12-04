@@ -1,3 +1,5 @@
+// schema.sqlを実行してテーブルを構築する
+
 const db = require("./database");
 const fs = require("node:fs");
 const path = require("node:path");
