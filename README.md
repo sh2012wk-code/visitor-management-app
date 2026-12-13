@@ -4,7 +4,11 @@
 
 実際のクライアントからの依頼をもとに、業務課題の整理、要件定義、基本設計、詳細設計、実装、テストを進めています。
 
-**開発状況：開発中**
+**開発状況：開発中（仕様変更対応）**
+
+mainブランチでは旧仕様の見学者一覧・登録機能を実装しています。
+
+現在はクライアントからの仕様変更に対応するため、開発用ブランチでDBの再設計・改修を完了し、バックエンドの改修を進めています。
 
 ## 制作背景・目的
 
@@ -234,14 +238,33 @@ NOT NULL・CHECK・UNIQUE・外部キー制約を利用しています。
 
 ## テスト実績
 
-### mainブランチ
+### mainブランチのテスト
 
 - 見学者の新規登録処理
 - 入力値の正規化
 - 不正な入力値の登録拒否
 - DB制約の確認
 
-### 開発用ブランチ
+見学者登録処理の正常系・異常系を検証します。Service層のテストは開発用DBに接続し、トランザクションを使用してテストによるDBの変更をロールバックする構成としています。
+
+実行時は架空データのみを使用した検証専用環境を準備してください。
+
+`npm test` による実行設定とテスト用DBの分離は、今後の改善対象です。
+
+### 開発用ブランチ（新仕様のDB制約テスト）
+
+対象ブランチ：`feature/visitor-information-redesign`
+
+- [DB定義](https://github.com/sh2012wk-code/visitor-management-app/blob/feature/visitor-information-redesign/src/database/schema.sql)
+- [DB制約テスト](https://github.com/sh2012wk-code/visitor-management-app/blob/feature/visitor-information-redesign/tests/testDatabaseConstraints.js)
+
+開発用ブランチを別の検証環境に取得したうえで、リポジトリのルートから以下のコマンドを実行します。
+
+```bash
+node tests/testDatabaseConstraints.js
+```
+
+独立したインメモリDBを使用するため、開発用DBには影響しません。
 
 | テスト対象 | 件数 |
 |---|---:|
@@ -312,6 +335,13 @@ mainブランチを対象とした起動手順です。
 
 - Node.js 24系
 - npm
+
+動作確認環境：
+
+| 環境 | Node.js |
+|---|---|
+| Codespacesでの開発環境 | v24.24.0 |
+| Macでのmainブランチ起動確認 | v26.15.0 |
 
 ### 1. リポジトリの取得
 
