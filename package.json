@@ -2,8 +2,8 @@
   "name": "visitor-management-app",
   "version": "1.0.0",
   "description": "見学者・アンケート・追客管理Webアプリケーション",
-  "main": "index.js",
   "scripts": {
+    "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -12,7 +12,8 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
+  "private": true,
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/sh2012wk-code/visitor-management-app/issues"
