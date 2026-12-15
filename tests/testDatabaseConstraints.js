@@ -3,32 +3,8 @@
  * インメモリDBを使用し、既存データへの影響を防止する。
  */
 
-const { DatabaseSync } = require("node:sqlite");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-
-const schemaPath = path.join(
-    __dirname,
-    "../src/database/schema.sql"
-);
-
-const schema = fs.readFileSync(schemaPath, "utf8");
-
-// テストごとに独立したDBを作成する
-const createTestDatabase = () => {
-    const db = new DatabaseSync(":memory:");
-
-    try {
-        db.exec("PRAGMA foreign_keys = ON");
-        db.exec(schema);
-
-        return db;
-    } catch (error) {
-        db.close();
-        throw error;
-    }
-};
+const { createTestDatabase } = require("./helpers/createTestDatabase");
 
 let passedTests = 0;
 

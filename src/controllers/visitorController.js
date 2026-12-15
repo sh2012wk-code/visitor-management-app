@@ -1,57 +1,62 @@
 // HTTPリクエスト・レスポンス処理
 
-const visitorService = require("../services/visitorService");
+const { ValidationError } = require("../services/visitorService");
 
-function getVisitors(req, res) {
-    try {
-        const visitors = visitorService.getAllVisitors();
+// 外部からServiceを受け取り、Controllerを作成する
+function createVisitorController(visitorService) {
 
-        res.status(200).json(visitors);
+    function getVisitors(req, res) {
+        try {
+            const visitors = visitorService.getAllVisitors();
 
-    } catch (error) {
-        console.error(error);
+            res.status(200).json(visitors);
 
-        res.status(500).json({
-            message: "見学者情報の取得に失敗しました。"
-        });
-    }
-}
+        } catch (error) {
+            console.error(error);
 
-/**
- * 見学者の新規登録リクエストを処理する。
- *
- * @param {object} req - HTTPリクエスト
- * @param {object} res - HTTPレスポンス
- */
-function createVisitor(req, res) {
-    try {
-        // リクエストボディをService層へ渡し、登録IDを取得
-        const id = visitorService.createVisitor(req.body);
-
-        res.status(201).json({
-            id: id,
-            message: "見学者情報を登録しました。"
-        });
-
-    } catch (error) {
-
-        // 入力エラーの場合は400を返す
-        if (error instanceof visitorService.ValidationError) {
-            return res.status(400).json({
-                message: error.message
+            res.status(500).json({
+                message: "見学者情報の取得に失敗しました。"
             });
         }
-
-        // 予期しないエラーの詳細はサーバー側に記録する
-        console.error(error);
-
-        res.status(500).json({
-            message: "見学者情報の登録に失敗しました。"
-        });
     }
-}
 
-module.exports = {
-    getVisitors,
-    createVisitor
-};
+    /**
+     * 見学者の新規登録リクエストを処理する。
+     *
+     * @param {object} req - HTTPリクエスト
+     * @param {object} res - HTTPレスポンス
+     */
+
+    function createVisitor(req, res) {
+        try {
+            // リクエストボディをService層へ渡し、登録IDを取得
+            const id = visitorService.createVisitor(req.body);
+
+            res.status(201).json({
+                id: id,
+                message: "見学者情報を登録しました。"
+            });
+
+        } catch (error) {
+
+            // 入力エラーの場合は400を返す
+            if (error instanceof ValidationError) {
+                return res.status(400).json({
+                    message: error.message
+                });
+            }
+
+            // 予期しないエラーの詳細はサーバー側に記録する
+            console.error(error);
+
+            res.status(500).json({
+                message: "見学者情報の登録に失敗しました。"
+            });
+        }
+    }
+    return {
+        getVisitors,
+        createVisitor
+    };
+}
+module.exports = { createVisitorController };

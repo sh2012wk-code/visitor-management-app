@@ -1,9 +1,21 @@
 const express = require("express");
 const path = require("path");
-const visitorRoutes = require("./src/routes/visitorRoutes");
+
+const db = require("./src/database/database");
+
+const { createVisitorRepository } = require("./src/repositories/visitorRepository");
+const { createVisitorService } = require("./src/services/visitorService");
+const { createVisitorController } = require("./src/controllers/visitorController");
+const { createVisitorRoutes } = require("./src/routes/visitorRoutes");
 
 const app = express();
 const PORT = 3000;
+
+// 各層の依存関係を組み立てる
+const visitorRepository = createVisitorRepository(db);
+const visitorService = createVisitorService(visitorRepository);
+const visitorController = createVisitorController(visitorService);
+const visitorRoutes = createVisitorRoutes(visitorController);
 
 // リクエストボディのJSONを解析する
 app.use(express.json());

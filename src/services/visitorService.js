@@ -1,7 +1,4 @@
-//Servise層
-//データのバリデーション
-
-const visitorRepository = require("../repositories/visitorRepository");
+// Service層：見学者情報の業務処理と入力検証
 
 class ValidationError extends Error { //バリデーションエラークラスを生成
     constructor(message) {
@@ -67,102 +64,109 @@ function validateDate(value, label, required = false) {
 
     return text;
 }
-// 
-function getAllVisitors() {
-    const rows = visitorRepository.findAll();
 
-    const visitors = rows.map((row) => {
-        return {
-            id: row.id,
-            name: row.name,
-            visitDate: row.actual_visit_date ?? "－",
-            staff: row.staff_name,
-            visitStatus: row.visit_status,
-            intention: row.usage_intention ?? "－",
-            followupStatus: row.followup_status,
-            nextFollowupDate: row.next_followup_date ?? "－",
-            notes: row.remarks ?? "－"
+// 外部からRepositoryを受け取り、見学者情報を処理するServiceを作成する
+function createVisitorService(visitorRepository) {
+
+    function getAllVisitors() {
+        const rows = visitorRepository.findAll();
+
+        const visitors = rows.map((row) => {
+            return {
+                id: row.id,
+                name: row.name,
+                visitDate: row.actual_visit_date ?? "－",
+                staff: row.staff_name,
+                visitStatus: row.visit_status,
+                intention: row.usage_intention ?? "－",
+                followupStatus: row.followup_status,
+                nextFollowupDate: row.next_followup_date ?? "－",
+                notes: row.remarks ?? "－"
+            };
+        });
+
+        return visitors;
+    }
+
+    function createVisitor(data) {
+        if (
+            data === null ||
+            typeof data !== "object" ||
+            Array.isArray(data)
+        ) {
+            throw new ValidationError(
+                "登録データが正しくありません。"
+            );
+        }
+
+        const visitStatus = data.visitStatus;
+        const followupStatus = data.followupStatus;
+
+        if (!["見学予定", "見学済", "キャンセル"].includes(visitStatus)) {
+            throw new ValidationError(
+                "見学ステータスを正しく選択してください。"
+            );
+        }
+
+        if (!["未対応", "対応中", "対応済み"].includes(followupStatus)) {
+            throw new ValidationError(
+                "追客ステータスを正しく選択してください。"
+            );
+        }
+
+        const email = validateText(
+            data.email, "メールアドレス", 254
+        );
+
+        if (
+            email !== null &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        ) {
+            throw new ValidationError(
+                "メールアドレスの形式が正しくありません。"
+            );
+        }
+
+        const visitor = { //チェック済みのデータ
+            name: validateText(data.name, "氏名", 50, true),
+            nameKana: validateText(data.nameKana, "フリガナ", 100),
+            phone: validateText(data.phone, "電話番号", 20),
+            email: email,
+
+            scheduledDate: validateDate(
+                data.scheduledDate, "見学予定日", true
+            ),
+
+            actualVisitDate: validateDate(
+                data.actualVisitDate, "実際の見学日",
+                visitStatus === "見学済"
+            ),
+
+            staffName: validateText(
+                data.staffName, "担当者", 50, true
+            ),
+
+            visitStatus: visitStatus,
+            followupStatus: followupStatus,
+
+            nextFollowupDate: validateDate(
+                data.nextFollowupDate, "次回対応予定日"
+            ),
+
+            remarks: validateText(data.remarks, "備考", 500)
         };
-    });
 
-    return visitors;
-}
-
-function createVisitor(data) {
-    if (
-        data === null ||
-        typeof data !== "object" ||
-        Array.isArray(data)
-    ) {
-        throw new ValidationError(
-            "登録データが正しくありません。"
-        );
+        return visitorRepository.create(visitor);
     }
 
-    const visitStatus = data.visitStatus;
-    const followupStatus = data.followupStatus;
-
-    if (!["見学予定", "見学済", "キャンセル"].includes(visitStatus)) {
-        throw new ValidationError(
-            "見学ステータスを正しく選択してください。"
-        );
-    }
-
-    if (!["未対応", "対応中", "対応済み"].includes(followupStatus)) {
-        throw new ValidationError(
-            "追客ステータスを正しく選択してください。"
-        );
-    }
-
-    const email = validateText(
-        data.email, "メールアドレス", 254
-    );
-
-    if (
-        email !== null &&
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-    ) {
-        throw new ValidationError(
-            "メールアドレスの形式が正しくありません。"
-        );
-    }
-
-    const visitor = { //チェック済みのデータ
-        name: validateText(data.name, "氏名", 50, true),
-        nameKana: validateText(data.nameKana, "フリガナ", 100),
-        phone: validateText(data.phone, "電話番号", 20),
-        email: email,
-
-        scheduledDate: validateDate(
-            data.scheduledDate, "見学予定日", true
-        ),
-
-        actualVisitDate: validateDate(
-            data.actualVisitDate, "実際の見学日",
-            visitStatus === "見学済"
-        ),
-
-        staffName: validateText(
-            data.staffName, "担当者", 50, true
-        ),
-
-        visitStatus: visitStatus,
-        followupStatus: followupStatus,
-
-        nextFollowupDate: validateDate(
-            data.nextFollowupDate, "次回対応予定日"
-        ),
-
-        remarks: validateText(data.remarks, "備考", 500)
+    return {
+        getAllVisitors,
+        createVisitor
     };
-
-    return visitorRepository.create(visitor);
 }
-
 
 module.exports = {
-    getAllVisitors,
-    createVisitor,
+    createVisitorService,
     ValidationError
 };
 
