@@ -1,5 +1,7 @@
 // Service層：見学者情報の業務処理と入力検証
 
+const validation = require("../utils/validation");
+
 class ValidationError extends Error { //バリデーションエラークラスを生成
     constructor(message) {
         super(message);
@@ -36,7 +38,7 @@ function validateText(value, label, maxLength, required = false) {
     return text === "" ? null : text;
 }
 // 日付のバリデーション
-function validateDate(value, label, required = false) { 
+function validateDate(value, label, required = false) {
     //value=str, label=str, required=boolean
     const text = validateText(value, label, 10, required);
 
@@ -68,24 +70,35 @@ function validateDate(value, label, required = false) {
 // 外部からRepositoryを受け取り、見学者情報を処理するServiceを作成する
 function createVisitorService(visitorRepository) {
 
-    function getAllVisitors() {
-        const rows = visitorRepository.findAll();
+    // 検索条件を検証し、見学者一覧と取得件数を返す。
+    function getAllVisitors(query) {
+        // 許可された検索項目のみ受け付ける
+        validation.validateObject(query, [
+            "keyword",
+            "visit_date"
+        ]);
+        // 検索条件の検証・未入力値の正規化
+        const keyword = validation.validateText(
+            query.keyword,
+            "keyword",
+            { label: "キーワード", maxLength: 100 }
+        );
 
-        const visitors = rows.map((row) => {
-            return {
-                id: row.id,
-                name: row.name,
-                visitDate: row.actual_visit_date ?? "－",
-                staff: row.staff_name,
-                visitStatus: row.visit_status,
-                intention: row.usage_intention ?? "－",
-                followupStatus: row.followup_status,
-                nextFollowupDate: row.next_followup_date ?? "－",
-                notes: row.remarks ?? "－"
-            };
+        const visit_date = validation.validateDate(
+            query.visit_date,
+            "visit_date",
+            { label: "見学日" }
+        );
+        // 検証済みの検索条件でデータを取得する
+        const items = visitorRepository.findAll({
+            keyword,
+            visit_date
         });
-
-        return visitors;
+        // API仕様に合わせて取得結果と件数を返す
+        return {
+            items,
+            count: items.length
+        };
     }
 
     function createVisitor(data) {
@@ -169,12 +182,3 @@ module.exports = {
     createVisitorService,
     ValidationError
 };
-
-const testDates = [
-    "2026-12-01",
-    "2026/12/01",
-    "2026-02-30",
-    "2026-02-29",
-    "2028-02-29",
-    ""
-];

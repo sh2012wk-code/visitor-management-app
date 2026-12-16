@@ -1,22 +1,23 @@
 // HTTPリクエスト・レスポンス処理
-
 const { ValidationError } = require("../services/visitorService");
+
+const { sendSuccess } = require("../utils/response");
 
 // 外部からServiceを受け取り、Controllerを作成する
 function createVisitorController(visitorService) {
 
-    function getVisitors(req, res) {
+    // 見学者一覧・検索リクエストを処理する。
+    function getVisitors(req, res, next) {
         try {
-            const visitors = visitorService.getAllVisitors();
+            // 検索条件をServiceへ渡し、取得結果を受け取る
+            const data = visitorService.getAllVisitors(req.query);
 
-            res.status(200).json(visitors);
+            // 共通形式で正常レスポンスを返す(response.js)
+            return sendSuccess(res, data);
 
         } catch (error) {
-            console.error(error);
-
-            res.status(500).json({
-                message: "見学者情報の取得に失敗しました。"
-            });
+            // 共通エラーハンドラーへ処理を委譲する
+            next(error);
         }
     }
 
