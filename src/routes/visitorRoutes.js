@@ -11,6 +11,9 @@ function createVisitorRoutes(visitorController) {
     // 見学者一覧の取得
     router.get("/", visitorController.getVisitors);
 
+    // 見学者詳細の取得
+    router.get("/:id", visitorController.getVisitorDetail);
+
     // 見学者情報の新規登録
     router.post("/", visitorController.createVisitor);
 

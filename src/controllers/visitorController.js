@@ -21,6 +21,19 @@ function createVisitorController(visitorService) {
         }
     }
 
+    // 見学者詳細取得リクエストを処理する
+    function getVisitorDetail(req, res, next) {
+        try {
+            // パスパラメーターのIDをServiceへ渡す
+            const data = visitorService.getVisitorDetail(req.params.id);
+
+            return sendSuccess(res, data);
+
+        } catch(error) {
+            // 共通エラーハンドラーへ処理を委譲する
+            next(error);
+        }
+    }
     /**
      * 見学者の新規登録リクエストを処理する。
      *
@@ -57,6 +70,7 @@ function createVisitorController(visitorService) {
     }
     return {
         getVisitors,
+        getVisitorDetail,
         createVisitor
     };
 }

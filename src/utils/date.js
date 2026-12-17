@@ -60,10 +60,19 @@ function isValidMonth(value) {
     );
 }
 
+function normalizeTimestamp(value) {
+    const timestamp = value.includes(" ")
+        ? value.replace(" ","T") + "Z"
+        :value;
+
+    return new Date(timestamp).toISOString();
+}
+
 module.exports = {
     getTodayJst,
     getCurrentMonthJst,
     getNowUtc,
     isValidDate,
-    isValidMonth
+    isValidMonth,
+    normalizeTimestamp
 };

@@ -56,6 +56,117 @@ function createVisitorRepository(db) {
         return db.prepare(sql).all(...params);
     }
 
+    // 指定されたIDの見学者基本情報を取得する
+    function findById(id) {
+        const sql = `
+            SELECT
+                id,
+                name,
+                name_kana,
+                gender,
+                birth_date,
+                address,
+                phone,
+                email,
+                disability_name,
+                medication,
+                seizure,
+                disability_history,
+                actual_visit_date,
+                staff_name,
+                next_followup_date,
+                remarks,
+                created_at,
+                updated_at
+            FROM visitors
+            WHERE id = ?
+        `;
+
+        return db.prepare(sql).get(id);
+    }
+
+    // 指定された見学者の手帳情報を定義順で取得する
+    function findCertificates(visitorId) {
+        const sql = `
+            SELECT
+                certificate_type,
+                certificate_grade,
+                certificate_acquired_month
+            FROM visitor_certificates
+            WHERE visitor_id = ?
+            ORDER BY CASE certificate_type
+                WHEN '身体障害者手帳' THEN 1
+                WHEN '療育手帳' THEN 2
+                WHEN '精神障害者保健福祉手帳' THEN 3
+            END
+        `;
+
+        return db.prepare(sql).all(visitorId);
+    }
+
+    // 指定された見学者のアンケート情報を取得する
+    function findSurvey(visitorId) {
+        const sql = `
+            SELECT
+                id,
+                visitor_id,
+                response_date,
+                desired_income,
+                desired_occupation,
+                desired_work_location,
+                current_concerns,
+                referral_source,
+                comments,
+                created_at,
+                updated_at
+            FROM surveys
+            WHERE visitor_id = ?
+        `;
+
+        return db.prepare(sql).get(visitorId);
+    }
+
+    // 指定されたアンケートの希望雇用形態を定義順で取得する
+    function findEmploymentTypes(surveyId) {
+        const sql = `
+            SELECT
+                employment_type
+            FROM survey_employment_types
+            WHERE survey_id = ?
+            ORDER BY CASE employment_type
+                WHEN '正社員' THEN 1
+                WHEN '契約社員' THEN 2
+                WHEN '派遣社員' THEN 3
+                WHEN 'パート/アルバイト' THEN 4
+            END
+        `;
+
+        return db.prepare(sql).all(surveyId);
+    }
+
+    // 指定された見学者の追客履歴を取得する
+    function findFollowupHistories(visitorId) {
+        const sql = `
+            SELECT
+                id,
+                visitor_id,
+                contact_date,
+                contact_method,
+                staff_name,
+                content,
+                created_at,
+                updated_at
+            FROM followup_histories
+            WHERE visitor_id = ?
+            ORDER BY
+                contact_date DESC NULLS LAST,
+                julianday(created_at) DESC,
+                id DESC
+        `;
+
+        return db.prepare(sql).all(visitorId);
+    }
+
     function create(visitor) {
         const sql = `
             INSERT INTO visitors (
@@ -92,8 +203,13 @@ function createVisitorRepository(db) {
     }
 
     return {
-    findAll, //データ取得
-    create //データ登録
+        findAll,             // 一覧・検索
+        findById,            // 見学者基本情報
+        findCertificates,    // 手帳情報
+        findSurvey,          // アンケート情報
+        findEmploymentTypes, // 希望雇用形態
+        findFollowupHistories, //追客履歴
+        create               // 新規登録
     };
 }
 

@@ -1,6 +1,8 @@
 // Service層：見学者情報の業務処理と入力検証
 
 const validation = require("../utils/validation");
+const { AppError } = require("../utils/errors");
+const { normalizeTimestamp } = require("../utils/date");
 
 class ValidationError extends Error { //バリデーションエラークラスを生成
     constructor(message) {
@@ -101,6 +103,58 @@ function createVisitorService(visitorRepository) {
         };
     }
 
+    // 指定された見学者の詳細情報を取得する
+    function getVisitorDetail(rawId) {
+
+        const id = validation.validateId(rawId);
+        const visitor = visitorRepository.findById(id);
+
+        // 対象の見学者が存在しない場合は404エラーとする
+        if (!visitor) {
+            throw new AppError(
+                "NOT_FOUND" ,
+                "指定された見学者が存在しません。"
+            );
+        }
+        // 手帳情報とアンケート情報を取得する
+        const certificates = visitorRepository.findCertificates(id);
+        const survey = visitorRepository.findSurvey(id);
+
+        let surveyDetail = null;
+
+        if (survey) {
+            const rows = visitorRepository.findEmploymentTypes(survey.id);
+
+            surveyDetail = {
+                ...survey,
+                created_at: normalizeTimestamp(survey.created_at),
+                updated_at: normalizeTimestamp(survey.updated_at),
+                employment_types: rows.map(row => row.employment_type)
+            };
+        }
+
+        // 追客履歴を取得し、日時形式を統一する
+        const followupHistories = visitorRepository
+            .findFollowupHistories(id)
+            .map(history => ({
+                ...history,
+                created_at: normalizeTimestamp(history.created_at),
+                updated_at: normalizeTimestamp(history.updated_at)
+            }));
+
+        // API仕様に合わせて関連情報をまとめる
+        return {
+            visitor: {
+                ...visitor,
+                created_at: normalizeTimestamp(visitor.created_at),
+                updated_at: normalizeTimestamp(visitor.updated_at),
+                certificates
+            },
+            survey: surveyDetail,
+            followup_histories: followupHistories
+        };
+    } // getVisitorDetail()の終了
+
     function createVisitor(data) {
         if (
             data === null ||
@@ -174,6 +228,7 @@ function createVisitorService(visitorRepository) {
 
     return {
         getAllVisitors,
+        getVisitorDetail,
         createVisitor
     };
 }
