@@ -2,75 +2,21 @@
 
 const validation = require("../utils/validation");
 const { AppError } = require("../utils/errors");
-const { normalizeTimestamp } = require("../utils/date");
+const {
+    normalizeTimestamp,
+    getNowUtc
+} = require("../utils/date");
 
-class ValidationError extends Error { //バリデーションエラークラスを生成
-    constructor(message) {
-        super(message);
-        this.name = "ValidationError";
-    }
-}
-// テキストのバリデーション
-function validateText(value, label, maxLength, required = false) {
-    //value=str, label=str, maxLength=num, required=boolean
-    if (value === null || value === undefined) {
-        value = "";
-    }
+const {
+    withTransaction
+} = require("../database/transaction");
 
-    if (typeof value !== "string") {
-        throw new ValidationError(
-            `${label}は文字列で入力してください。`
-        );
-    }
-
-    const text = value.trim();
-
-    if (required && text === "") {
-        throw new ValidationError(
-            `${label}を入力してください。`
-        );
-    }
-
-    if (text.length > maxLength) {
-        throw new ValidationError(
-            `${label}は${maxLength}文字以内で入力してください。`
-        );
-    }
-
-    return text === "" ? null : text;
-}
-// 日付のバリデーション
-function validateDate(value, label, required = false) {
-    //value=str, label=str, required=boolean
-    const text = validateText(value, label, 10, required);
-
-    if (text === null) {
-        return null;
-    }
-
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) { //正規表現の一致確認
-        throw new ValidationError(
-            `${label}はYYYY-MM-DD形式で入力してください。`
-        );
-    }
-
-    const date = new Date(`${text}T00:00:00.000Z`);
-
-    if (
-        text.startsWith("0000-") ||
-        Number.isNaN(date.getTime()) || //無効なDateオブジェクトを確認
-        date.toISOString().slice(0, 10) !== text //日付の補正有無の確認
-    ) {
-        throw new ValidationError(
-            `${label}に正しい日付を入力してください。`
-        );
-    }
-
-    return text;
-}
+const {
+    validateVisitor
+} = require("./visitorValidation");
 
 // 外部からRepositoryを受け取り、見学者情報を処理するServiceを作成する
-function createVisitorService(visitorRepository) {
+function createVisitorService(visitorRepository, db) {
 
     // 検索条件を検証し、見学者一覧と取得件数を返す。
     function getAllVisitors(query) {
@@ -155,75 +101,49 @@ function createVisitorService(visitorRepository) {
         };
     } // getVisitorDetail()の終了
 
+    // 見学者情報を新規登録する
     function createVisitor(data) {
-        if (
-            data === null ||
-            typeof data !== "object" ||
-            Array.isArray(data)
-        ) {
-            throw new ValidationError(
-                "登録データが正しくありません。"
+        // 入力内容を検証・正規化する
+        const {
+            visitor,
+            certificates,
+            confirmDuplicate
+        } = validateVisitor(data);
+
+        return withTransaction(db, () => {
+            // 同一氏名・同一見学日の重複候補を確認する
+            const duplicate = visitorRepository.findDuplicate(
+                visitor.name,
+                visitor.actual_visit_date
             );
-        }
 
-        const visitStatus = data.visitStatus;
-        const followupStatus = data.followupStatus;
+            if (duplicate && !confirmDuplicate) {
+                throw new AppError(
+                    "DUPLICATE_VISITOR",
+                    "同一氏名・同一見学日の見学者が既に登録されています。"
+                );
+            }
 
-        if (!["見学予定", "見学済", "キャンセル"].includes(visitStatus)) {
-            throw new ValidationError(
-                "見学ステータスを正しく選択してください。"
-            );
-        }
+            // 登録日時と更新日時を同じUTC日時で設定する
+            const now = getNowUtc();
 
-        if (!["未対応", "対応中", "対応済み"].includes(followupStatus)) {
-            throw new ValidationError(
-                "追客ステータスを正しく選択してください。"
-            );
-        }
+            // 見学者基本情報を登録し、採番されたIDを取得する
+            const visitorId = visitorRepository.create({
+                ...visitor,
+                created_at: now,
+                updated_at: now
+            });
 
-        const email = validateText(
-            data.email, "メールアドレス", 254
-        );
+            // 登録した見学者に手帳情報を関連付ける
+            for (const certificate of certificates) {
+                visitorRepository.createCertificate(
+                    visitorId,
+                    certificate
+                );
+            }
 
-        if (
-            email !== null &&
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-        ) {
-            throw new ValidationError(
-                "メールアドレスの形式が正しくありません。"
-            );
-        }
-
-        const visitor = { //チェック済みのデータ
-            name: validateText(data.name, "氏名", 50, true),
-            nameKana: validateText(data.nameKana, "フリガナ", 100),
-            phone: validateText(data.phone, "電話番号", 20),
-            email: email,
-
-            scheduledDate: validateDate(
-                data.scheduledDate, "見学予定日", true
-            ),
-
-            actualVisitDate: validateDate(
-                data.actualVisitDate, "実際の見学日",
-                visitStatus === "見学済"
-            ),
-
-            staffName: validateText(
-                data.staffName, "担当者", 50, true
-            ),
-
-            visitStatus: visitStatus,
-            followupStatus: followupStatus,
-
-            nextFollowupDate: validateDate(
-                data.nextFollowupDate, "次回対応予定日"
-            ),
-
-            remarks: validateText(data.remarks, "備考", 500)
-        };
-
-        return visitorRepository.create(visitor);
+            return visitorId;
+        });
     }
 
     return {
@@ -233,7 +153,4 @@ function createVisitorService(visitorRepository) {
     };
 }
 
-module.exports = {
-    createVisitorService,
-    ValidationError
-};
+module.exports = { createVisitorService };

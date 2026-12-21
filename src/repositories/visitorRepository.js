@@ -167,39 +167,85 @@ function createVisitorRepository(db) {
         return db.prepare(sql).all(visitorId);
     }
 
-    function create(visitor) {
+// 見学者基本情報を登録し、採番されたIDを返す
+function create(visitor) {
+    const sql = `
+        INSERT INTO visitors (
+            name,
+            name_kana,
+            gender,
+            birth_date,
+            address,
+            phone,
+            email,
+            disability_name,
+            medication,
+            seizure,
+            disability_history,
+            actual_visit_date,
+            staff_name,
+            next_followup_date,
+            remarks,
+            created_at,
+            updated_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    const result = db.prepare(sql).run(
+        visitor.name,
+        visitor.name_kana,
+        visitor.gender,
+        visitor.birth_date,
+        visitor.address,
+        visitor.phone,
+        visitor.email,
+        visitor.disability_name,
+        visitor.medication,
+        visitor.seizure,
+        visitor.disability_history,
+        visitor.actual_visit_date,
+        visitor.staff_name,
+        visitor.next_followup_date,
+        visitor.remarks,
+        visitor.created_at,
+        visitor.updated_at
+    );
+
+    return result.lastInsertRowid;
+}
+
+// 指定された見学者の手帳情報を1件登録する
+function createCertificate(visitorId, certificate) {
+    const sql = `
+        INSERT INTO visitor_certificates (
+            visitor_id,
+            certificate_type,
+            certificate_grade,
+            certificate_acquired_month
+        )
+        VALUES (?, ?, ?, ?)
+    `;
+
+    db.prepare(sql).run(
+        visitorId,
+        certificate.certificate_type,
+        certificate.certificate_grade,
+        certificate.certificate_acquired_month
+    );
+}
+
+// 同一氏名・同一見学日の重複登録候補を取得する
+    function findDuplicate(name, visitDate) {
         const sql = `
-            INSERT INTO visitors (
-                name,
-                name_kana,
-                phone,
-                email,
-                scheduled_date,
-                actual_visit_date,
-                staff_name,
-                visit_status,
-                followup_status,
-                next_followup_date,
-                remarks
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            SELECT id
+            FROM visitors
+            WHERE name = ?
+                AND actual_visit_date = ?
+            LIMIT 1
         `;
 
-        const result = db.prepare(sql).run(
-            visitor.name,
-            visitor.nameKana,
-            visitor.phone,
-            visitor.email,
-            visitor.scheduledDate,
-            visitor.actualVisitDate,
-            visitor.staffName,
-            visitor.visitStatus,
-            visitor.followupStatus,
-            visitor.nextFollowupDate,
-            visitor.remarks
-        );
-
-        return result.lastInsertRowid; //登録した見学者のIDを呼び出し元に返す
+        return db.prepare(sql).get(name, visitDate);
     }
 
     return {
@@ -209,7 +255,9 @@ function createVisitorRepository(db) {
         findSurvey,          // アンケート情報
         findEmploymentTypes, // 希望雇用形態
         findFollowupHistories, //追客履歴
-        create               // 新規登録
+        create,               // 新規登録
+        createCertificate,   //手帳情報登録
+        findDuplicate        //重複確認
     };
 }
 
