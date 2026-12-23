@@ -20,6 +20,9 @@ function createVisitorRoutes(visitorController) {
     // 見学者の情報更新
     router.put("/:id", visitorController.updateVisitor);
 
+    // 見学者情報の削除
+    router.delete("/:id", visitorController.deleteVisitor);
+
     return router;
 }
 

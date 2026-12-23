@@ -262,6 +262,18 @@ function createVisitorRepository(db) {
         return result.changes;
     }
 
+    // 指定された見学者と関連情報を削除する
+    function deleteById(id) {
+        const sql = `
+            DELETE FROM visitors
+            WHERE id = ?
+        `;
+
+        const result = db.prepare(sql).run(id);
+
+        return result.changes;
+    }
+
     // 指定された見学者の手帳情報を1件登録する
     function createCertificate(visitorId, certificate) {
         const sql = `
@@ -355,6 +367,7 @@ function createVisitorRepository(db) {
         findFollowupHistories, //追客履歴
         create,               // 新規登録
         update,                // 既存データ更新
+        deleteById,            //見学者削除
         createCertificate,   //手帳情報登録
         deleteCertificates,     //手帳情報削除
         findDuplicate,        //重複確認

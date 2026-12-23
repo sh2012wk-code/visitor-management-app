@@ -65,11 +65,28 @@ function createVisitorController(visitorService) {
         }
     }
 
+    // 指定された見学者の削除リクエストを処理する
+    function deleteVisitor(req, res, next) {
+        try {
+            const id = visitorService.deleteVisitor(
+                req.params.id
+            );
+
+            return sendSuccess(res, {
+                id,
+                message: "見学者情報を削除しました。"
+            });
+        } catch (error) {
+            next(error);
+        }
+    }
+
     return {
         getVisitors,
         getVisitorDetail,
         createVisitor,
-        updateVisitor
+        updateVisitor,
+        deleteVisitor
     };
 }
 module.exports = { createVisitorController };

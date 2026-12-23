@@ -217,11 +217,30 @@ function createVisitorService(visitorRepository, db) {
         });
     }
 
+    // 指定された見学者と関連情報を削除する
+    function deleteVisitor(rawId) {
+        // 削除対象IDを検証する
+        const id = validation.validateId(rawId);
+
+        // 削除処理を実行し、対象の存在を確認する
+        const changes = visitorRepository.deleteById(id);
+
+        if (changes === 0) {
+            throw new AppError(
+                "NOT_FOUND",
+                "指定された見学者が存在しません。"
+            );
+        }
+
+        return id;
+    }
+
     return {
         getAllVisitors,
         getVisitorDetail,
         createVisitor,
-        updateVisitor
+        updateVisitor,
+        deleteVisitor
     };
 }
 
