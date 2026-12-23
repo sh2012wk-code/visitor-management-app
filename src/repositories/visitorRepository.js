@@ -167,85 +167,183 @@ function createVisitorRepository(db) {
         return db.prepare(sql).all(visitorId);
     }
 
-// 見学者基本情報を登録し、採番されたIDを返す
-function create(visitor) {
-    const sql = `
-        INSERT INTO visitors (
-            name,
-            name_kana,
-            gender,
-            birth_date,
-            address,
-            phone,
-            email,
-            disability_name,
-            medication,
-            seizure,
-            disability_history,
-            actual_visit_date,
-            staff_name,
-            next_followup_date,
-            remarks,
-            created_at,
-            updated_at
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `;
-
-    const result = db.prepare(sql).run(
-        visitor.name,
-        visitor.name_kana,
-        visitor.gender,
-        visitor.birth_date,
-        visitor.address,
-        visitor.phone,
-        visitor.email,
-        visitor.disability_name,
-        visitor.medication,
-        visitor.seizure,
-        visitor.disability_history,
-        visitor.actual_visit_date,
-        visitor.staff_name,
-        visitor.next_followup_date,
-        visitor.remarks,
-        visitor.created_at,
-        visitor.updated_at
-    );
-
-    return result.lastInsertRowid;
-}
-
-// 指定された見学者の手帳情報を1件登録する
-function createCertificate(visitorId, certificate) {
-    const sql = `
-        INSERT INTO visitor_certificates (
-            visitor_id,
-            certificate_type,
-            certificate_grade,
-            certificate_acquired_month
-        )
-        VALUES (?, ?, ?, ?)
-    `;
-
-    db.prepare(sql).run(
-        visitorId,
-        certificate.certificate_type,
-        certificate.certificate_grade,
-        certificate.certificate_acquired_month
-    );
-}
-
-// 同一氏名・同一見学日の重複登録候補を取得する
-    function findDuplicate(name, visitDate) {
+    // 見学者基本情報を登録し、採番されたIDを返す
+    function create(visitor) {
         const sql = `
+            INSERT INTO visitors (
+                name,
+                name_kana,
+                gender,
+                birth_date,
+                address,
+                phone,
+                email,
+                disability_name,
+                medication,
+                seizure,
+                disability_history,
+                actual_visit_date,
+                staff_name,
+                next_followup_date,
+                remarks,
+                created_at,
+                updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `;
+
+        const result = db.prepare(sql).run(
+            visitor.name,
+            visitor.name_kana,
+            visitor.gender,
+            visitor.birth_date,
+            visitor.address,
+            visitor.phone,
+            visitor.email,
+            visitor.disability_name,
+            visitor.medication,
+            visitor.seizure,
+            visitor.disability_history,
+            visitor.actual_visit_date,
+            visitor.staff_name,
+            visitor.next_followup_date,
+            visitor.remarks,
+            visitor.created_at,
+            visitor.updated_at
+        );
+
+        return result.lastInsertRowid;
+    }
+
+    // 指定された見学者の基本情報を更新する
+    function update(id, visitor) {
+        const sql = `
+            UPDATE visitors
+            SET
+                name = ?,
+                name_kana = ?,
+                gender = ?,
+                birth_date = ?,
+                address = ?,
+                phone = ?,
+                email = ?,
+                disability_name = ?,
+                medication = ?,
+                seizure = ?,
+                disability_history = ?,
+                actual_visit_date = ?,
+                staff_name = ?,
+                next_followup_date = ?,
+                remarks = ?,
+                updated_at = ?
+            WHERE id = ?
+        `;
+
+        const result = db.prepare(sql).run(
+            visitor.name,
+            visitor.name_kana,
+            visitor.gender,
+            visitor.birth_date,
+            visitor.address,
+            visitor.phone,
+            visitor.email,
+            visitor.disability_name,
+            visitor.medication,
+            visitor.seizure,
+            visitor.disability_history,
+            visitor.actual_visit_date,
+            visitor.staff_name,
+            visitor.next_followup_date,
+            visitor.remarks,
+            visitor.updated_at,
+            id
+        );
+
+        return result.changes;
+    }
+
+    // 指定された見学者の手帳情報を1件登録する
+    function createCertificate(visitorId, certificate) {
+        const sql = `
+            INSERT INTO visitor_certificates (
+                visitor_id,
+                certificate_type,
+                certificate_grade,
+                certificate_acquired_month
+            )
+            VALUES (?, ?, ?, ?)
+        `;
+
+        db.prepare(sql).run(
+            visitorId,
+            certificate.certificate_type,
+            certificate.certificate_grade,
+            certificate.certificate_acquired_month
+        );
+    }
+
+    // 指定された見学者の手帳情報をすべて削除する
+    function deleteCertificates(visitorId) {
+        const sql = `
+            DELETE FROM visitor_certificates
+            WHERE visitor_id = ?
+        `;
+
+        const result = db.prepare(sql).run(visitorId);
+
+        return result.changes;
+    }
+
+    // 同一氏名・同一見学日の重複登録候補を取得する
+    function findDuplicate(name, visitDate, excludeId = null) {
+        let sql = `
             SELECT id
             FROM visitors
             WHERE name = ?
                 AND actual_visit_date = ?
-            LIMIT 1
         `;
 
-        return db.prepare(sql).get(name, visitDate);
+        const params = [name, visitDate];
+
+        // 更新時は更新対象自身を重複検索から除外する
+        if (excludeId !== null) {
+            sql += " AND id <> ?";
+            params.push(excludeId);
+        }
+
+        sql += " LIMIT 1";
+
+        return db.prepare(sql).get(...params);
+    }
+
+    // 変更後の見学日と既存の関連日付との競合を確認する
+    function hasVisitDateConflict(visitorId, visitDate) {
+        const sql = `
+            SELECT (
+                EXISTS (
+                    SELECT 1
+                    FROM surveys
+                    WHERE visitor_id = ?
+                        AND response_date < ?
+                )
+                OR EXISTS (
+                    SELECT 1
+                    FROM followup_histories
+                    WHERE visitor_id = ?
+                        AND contact_date IS NOT NULL
+                        AND contact_date < ?
+                )
+            ) AS has_conflict
+        `;
+
+        const result = db.prepare(sql).get(
+            visitorId,
+            visitDate,
+            visitorId,
+            visitDate
+        );
+
+        return Boolean(result.has_conflict);
     }
 
     return {
@@ -256,8 +354,11 @@ function createCertificate(visitorId, certificate) {
         findEmploymentTypes, // 希望雇用形態
         findFollowupHistories, //追客履歴
         create,               // 新規登録
+        update,                // 既存データ更新
         createCertificate,   //手帳情報登録
-        findDuplicate        //重複確認
+        deleteCertificates,     //手帳情報削除
+        findDuplicate,        //重複確認
+        hasVisitDateConflict    // 日付競合確認
     };
 }
 

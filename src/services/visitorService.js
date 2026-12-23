@@ -146,10 +146,82 @@ function createVisitorService(visitorRepository, db) {
         });
     }
 
+    // 指定された見学者の情報を更新する
+    function updateVisitor(rawId, data) {
+        // 更新対象IDと入力内容を検証する
+        const id = validation.validateId(rawId);
+
+        const {
+            visitor,
+            certificates,
+            confirmDuplicate
+        } = validateVisitor(data, true);
+
+        return withTransaction(db, () => {
+            // 更新対象の存在を確認する
+            const currentVisitor = visitorRepository.findById(id);
+
+            if (!currentVisitor) {
+                throw new AppError(
+                    "NOT_FOUND",
+                    "指定された見学者が存在しません。"
+                );
+            }
+
+            // 更新対象自身を除外して重複を確認する
+            const duplicate = visitorRepository.findDuplicate(
+                visitor.name,
+                visitor.actual_visit_date,
+                id
+            );
+
+            if (duplicate && !confirmDuplicate) {
+                throw new AppError(
+                    "DUPLICATE_VISITOR",
+                    "同一氏名・同一見学日の見学者が既に登録されています。"
+                );
+            }
+
+            // 見学日を変更する場合は関連日付との整合性を確認する
+            if (
+                visitor.actual_visit_date !== currentVisitor.actual_visit_date
+                && visitorRepository.hasVisitDateConflict(
+                    id,
+                    visitor.actual_visit_date
+                )
+            ) {
+                throw new AppError(
+                    "VISIT_DATE_CONFLICT",
+                    "変更後の見学日がアンケート回答日または追客対応日より後になっています。"
+                );
+            }
+
+            // 基本情報と更新日時を更新する
+            visitorRepository.update(id, {
+                ...visitor,
+                updated_at: getNowUtc()
+            });
+
+            // 既存の手帳情報を削除する
+            visitorRepository.deleteCertificates(id);
+
+            // 新しい手帳情報を登録する
+            for (const certificate of certificates) {
+                visitorRepository.createCertificate(
+                    id,
+                    certificate
+                );
+            }
+
+            return id;
+        });
+    }
+
     return {
         getAllVisitors,
         getVisitorDetail,
-        createVisitor
+        createVisitor,
+        updateVisitor
     };
 }
 

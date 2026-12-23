@@ -17,6 +17,9 @@ function createVisitorRoutes(visitorController) {
     // 見学者情報の新規登録
     router.post("/", visitorController.createVisitor);
 
+    // 見学者の情報更新
+    router.put("/:id", visitorController.updateVisitor);
+
     return router;
 }
 

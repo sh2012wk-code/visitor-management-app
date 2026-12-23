@@ -4,8 +4,8 @@ const {
     getCurrentMonthJst
 } = require("../utils/date");
 
-// 見学者の登録・更新で受け付ける項目
-const allowedKeys = [
+// 見学者の登録・更新で編集できる項目
+const editableKeys = [
     "name",
     "name_kana",
     "gender",
@@ -21,12 +21,17 @@ const allowedKeys = [
     "staff_name",
     "next_followup_date",
     "remarks",
-    "certificates",
+    "certificates"
+];
+
+// リクエストで受け付ける項目
+const allowedKeys = [
+    ...editableKeys,
     "confirm_duplicate"
 ];
 
 // 新規登録時に必須となるキー
-const requiredKeys = [
+const createRequiredKeys = [
     "name",
     "actual_visit_date",
     "staff_name",
@@ -34,7 +39,12 @@ const requiredKeys = [
 ];
 
 // 見学者情報の入力内容を検証する
-function validateVisitor(data) {
+function validateVisitor(data, isUpdate = false) {
+    // 登録・更新に応じて必須キーを切り替える
+    const requiredKeys = isUpdate
+        ? editableKeys
+        : createRequiredKeys;
+
     validation.validateObject(
         data,
         allowedKeys,
@@ -154,6 +164,10 @@ function validateVisitor(data) {
         "certificate_grade",
         "certificate_acquired_month"
     ];
+    // 更新時は手帳情報の全キーを必須とする
+    const requiredCertificateKeys = isUpdate
+        ? certificateKeys
+        : ["certificate_type"];
 
     // 手帳情報を1件ずつ検証・正規化する
     const certificates = data.certificates.map(
@@ -163,7 +177,7 @@ function validateVisitor(data) {
             validation.validateObject(
                 certificate,
                 certificateKeys,
-                ["certificate_type"],
+                requiredCertificateKeys,
                 field
             );
 

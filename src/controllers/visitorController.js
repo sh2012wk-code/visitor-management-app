@@ -48,10 +48,28 @@ function createVisitorController(visitorService) {
         }
     }
 
+    // 指定された見学者の情報を更新する
+    function updateVisitor(req, res, next) {
+        try {
+            const id = visitorService.updateVisitor(
+                req.params.id,
+                req.body
+            );
+
+            return sendSuccess(res, {
+                id,
+                message: "見学者情報を更新しました。"
+            });
+        } catch (error) {
+            next(error);
+        }
+    }
+
     return {
         getVisitors,
         getVisitorDetail,
-        createVisitor
+        createVisitor,
+        updateVisitor
     };
 }
 module.exports = { createVisitorController };
