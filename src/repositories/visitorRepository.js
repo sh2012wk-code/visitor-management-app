@@ -358,6 +358,99 @@ function createVisitorRepository(db) {
         return Boolean(result.has_conflict);
     }
 
+    // 指定された見学者のアンケートを登録する
+    function createSurvey(visitorId, survey) {
+        const sql = `
+            INSERT INTO surveys (
+                visitor_id,
+                response_date,
+                desired_income,
+                desired_occupation,
+                desired_work_location,
+                current_concerns,
+                referral_source,
+                comments,
+                created_at,
+                updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `;
+
+        const result = db.prepare(sql).run(
+            visitorId,
+            survey.response_date,
+            survey.desired_income,
+            survey.desired_occupation,
+            survey.desired_work_location,
+            survey.current_concerns,
+            survey.referral_source,
+            survey.comments,
+            survey.created_at,
+            survey.updated_at
+        );
+
+        return result.lastInsertRowid;
+    }
+
+    // 指定されたアンケートの情報を更新する
+    function updateSurvey(surveyId, survey) {
+        const sql = `
+            UPDATE surveys
+            SET
+                response_date = ?,
+                desired_income = ?,
+                desired_occupation = ?,
+                desired_work_location = ?,
+                current_concerns = ?,
+                referral_source = ?,
+                comments = ?,
+                updated_at = ?
+            WHERE id = ?
+        `;
+
+        const result = db.prepare(sql).run(
+            survey.response_date,
+            survey.desired_income,
+            survey.desired_occupation,
+            survey.desired_work_location,
+            survey.current_concerns,
+            survey.referral_source,
+            survey.comments,
+            survey.updated_at,
+            surveyId
+        );
+
+        return result.changes;
+    }
+
+    // 指定されたアンケートの希望雇用形態を1件登録する
+    function createEmploymentType(surveyId, employmentType) {
+        const sql = `
+            INSERT INTO survey_employment_types (
+                survey_id,
+                employment_type
+            )
+            VALUES (?, ?)
+        `;
+
+        db.prepare(sql).run(
+            surveyId,
+            employmentType
+        );
+    }
+
+    // 指定されたアンケートの希望雇用形態をすべて削除する
+    function deleteEmploymentTypes(surveyId) {
+        const sql = `
+            DELETE FROM survey_employment_types
+            WHERE survey_id = ?
+        `;
+
+        const result = db.prepare(sql).run(surveyId);
+
+        return result.changes;
+    }
+
     return {
         findAll,             // 一覧・検索
         findById,            // 見学者基本情報
@@ -371,7 +464,11 @@ function createVisitorRepository(db) {
         createCertificate,   //手帳情報登録
         deleteCertificates,     //手帳情報削除
         findDuplicate,        //重複確認
-        hasVisitDateConflict    // 日付競合確認
+        hasVisitDateConflict,    // 日付競合確認
+        createSurvey,          // アンケート登録
+        updateSurvey,          // アンケート更新
+        createEmploymentType,  // 希望雇用形態登録
+        deleteEmploymentTypes  // 希望雇用形態削除
     };
 }
 

@@ -2,7 +2,7 @@
 const { sendSuccess } = require("../utils/response");
 
 // 外部からServiceを受け取り、Controllerを作成する
-function createVisitorController(visitorService) {
+function createVisitorController(visitorService, surveyService) {
 
     // 見学者一覧・検索リクエストを処理する。
     function getVisitors(req, res, next) {
@@ -81,12 +81,50 @@ function createVisitorController(visitorService) {
         }
     }
 
+    // アンケートの新規登録リクエストを処理する
+    function createSurvey(req, res, next) {
+        try {
+            const data = surveyService.createSurvey(
+                req.params.id,
+                req.body
+            );
+
+            return sendSuccess(res, {
+                ...data,
+                message: "アンケートを登録しました。"
+            }, 201);
+
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    // アンケートの更新リクエストを処理する
+    function updateSurvey(req, res, next) {
+        try {
+            const data = surveyService.updateSurvey(
+                req.params.id,
+                req.body
+            );
+
+            return sendSuccess(res, {
+                ...data,
+                message: "アンケートを更新しました。"
+            });
+
+        } catch (error) {
+            next(error);
+        }
+    }
+
     return {
         getVisitors,
         getVisitorDetail,
         createVisitor,
         updateVisitor,
-        deleteVisitor
+        deleteVisitor,
+        createSurvey,
+        updateSurvey
     };
 }
 module.exports = { createVisitorController };

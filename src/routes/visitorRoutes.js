@@ -23,6 +23,12 @@ function createVisitorRoutes(visitorController) {
     // 見学者情報の削除
     router.delete("/:id", visitorController.deleteVisitor);
 
+    // アンケートの新規登録
+    router.post("/:id/survey", visitorController.createSurvey);
+
+    // アンケートの更新
+    router.put("/:id/survey", visitorController.updateSurvey);
+
     return router;
 }
 

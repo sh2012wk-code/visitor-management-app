@@ -10,6 +10,10 @@ const {
 } = require("./src/services/visitorService");
 
 const {
+    createSurveyService
+} = require("./src/services/surveyService");
+
+const {
     createVisitorController
 } = require("./src/controllers/visitorController");
 
@@ -29,7 +33,8 @@ function createApp(db) {
     // 各層の依存関係を組み立てる
     const repository = createVisitorRepository(db);
     const service = createVisitorService(repository, db);
-    const controller = createVisitorController(service);
+    const surveyService = createSurveyService(repository, db);
+    const controller = createVisitorController(service, surveyService);
     const routes = createVisitorRoutes(controller);
 
     // JSONの解析
