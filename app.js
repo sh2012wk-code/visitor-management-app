@@ -14,6 +14,10 @@ const {
 } = require("./src/services/surveyService");
 
 const {
+    createFollowupService
+} = require("./src/services/followupService");
+
+const {
     createVisitorController
 } = require("./src/controllers/visitorController");
 
@@ -34,7 +38,8 @@ function createApp(db) {
     const repository = createVisitorRepository(db);
     const service = createVisitorService(repository, db);
     const surveyService = createSurveyService(repository, db);
-    const controller = createVisitorController(service, surveyService);
+    const followupService = createFollowupService(repository, db);
+    const controller = createVisitorController(service, surveyService, followupService);
     const routes = createVisitorRoutes(controller);
 
     // JSONの解析

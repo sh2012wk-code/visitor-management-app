@@ -451,6 +451,57 @@ function createVisitorRepository(db) {
         return result.changes;
     }
 
+    // 指定された見学者の次回対応予定日を更新する
+    function updateFollowupDate(
+        id,
+        nextFollowupDate,
+        updatedAt
+    ) {
+        const sql = `
+            UPDATE visitors
+            SET
+                next_followup_date = ?,
+                updated_at = ?
+            WHERE id = ?
+        `;
+
+        const result = db.prepare(sql).run(
+            nextFollowupDate,
+            updatedAt,
+            id
+        );
+
+        return result.changes;
+    }
+
+    // 指定された見学者の追客履歴を登録する
+    function createFollowupHistory(visitorId, history) {
+        const sql = `
+            INSERT INTO followup_histories (
+                visitor_id,
+                contact_date,
+                contact_method,
+                staff_name,
+                content,
+                created_at,
+                updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        `;
+
+        const result = db.prepare(sql).run(
+            visitorId,
+            history.contact_date,
+            history.contact_method,
+            history.staff_name,
+            history.content,
+            history.created_at,
+            history.updated_at
+        );
+
+        return result.lastInsertRowid;
+    }
+
     return {
         findAll,             // 一覧・検索
         findById,            // 見学者基本情報
@@ -468,7 +519,9 @@ function createVisitorRepository(db) {
         createSurvey,          // アンケート登録
         updateSurvey,          // アンケート更新
         createEmploymentType,  // 希望雇用形態登録
-        deleteEmploymentTypes  // 希望雇用形態削除
+        deleteEmploymentTypes,  // 希望雇用形態削除
+        updateFollowupDate,     // 次回対応予定日更新
+        createFollowupHistory   // 追客履歴更新
     };
 }
 

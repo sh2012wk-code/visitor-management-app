@@ -29,6 +29,12 @@ function createVisitorRoutes(visitorController) {
     // アンケートの更新
     router.put("/:id/survey", visitorController.updateSurvey);
 
+    // 次回対応予定日の更新
+    router.patch("/:id/followup",visitorController.updateFollowupDate);
+
+    // 追客履歴の登録
+    router.post("/:id/followup-histories",visitorController.createFollowupHistory);
+
     return router;
 }
 
