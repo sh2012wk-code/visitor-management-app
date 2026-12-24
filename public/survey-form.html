@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>アンケート登録・編集 | 見学者管理システム</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script type="module" src="/js/survey-form.js"></script>
+</head>
+<body class="app-page">
+    <header><h1>見学者管理システム</h1></header>
+    <main class="form-page">
+        <div class="page-header"><h2 id="page-title">アンケート登録</h2><a class="button button-secondary" href="/">一覧へ戻る</a></div>
+        <p id="load-status" class="status-message" role="status">読み込み中...</p>
+        <p id="load-error" class="form-error" role="alert" tabindex="-1"></p>
+        <section class="visitor-summary" id="visitor-summary" hidden>
+            <dl class="detail-grid">
+                <div class="detail-item"><dt>見学者ID</dt><dd id="summary-id">―</dd></div>
+                <div class="detail-item"><dt>氏名</dt><dd id="summary-name">―</dd></div>
+                <div class="detail-item"><dt>見学日</dt><dd id="summary-date">―</dd></div>
+                <div class="detail-item"><dt>担当者</dt><dd id="summary-extra">―</dd></div>
+            </dl>
+        </section>
+        <form id="survey-form" class="record-form" novalidate hidden>
+            <p class="field-hint">＊は必須項目です。</p>
+            <section class="form-section">
+                <h3>アンケート情報</h3>
+                <div class="form-group">
+                    <label for="response-date">回答日 <span class="required-mark">＊</span></label>
+                    <input type="date" id="response-date" name="response_date" required aria-describedby="response-date-error">
+                    <p id="response-date-error" class="field-error"></p>
+                </div>
+                <div class="form-group">
+                    <label for="desired-income">希望収入（額面）</label>
+                    <p id="desired-income-hint" class="field-hint">例：月給20万円、時給1,200円以上（100文字以内）</p>
+                    <input type="text" id="desired-income" name="desired_income" aria-describedby="desired-income-hint desired-income-error">
+                    <p id="desired-income-error" class="field-error"></p>
+                </div>
+                <div class="form-group">
+                    <label for="desired-occupation">希望職種</label>
+                    <p id="desired-occupation-hint" class="field-hint">200文字以内</p>
+                    <input type="text" id="desired-occupation" name="desired_occupation" aria-describedby="desired-occupation-hint desired-occupation-error">
+                    <p id="desired-occupation-error" class="field-error"></p>
+                </div>
+                <div class="form-group">
+                    <label for="desired-work-location">希望勤務地</label>
+                    <p id="desired-work-location-hint" class="field-hint">200文字以内</p>
+                    <input type="text" id="desired-work-location" name="desired_work_location" aria-describedby="desired-work-location-hint desired-work-location-error">
+                    <p id="desired-work-location-error" class="field-error"></p>
+                </div>
+                <fieldset class="full-width"><legend>希望する雇用形態（複数選択可）</legend>
+                    <div class="choice-group"><label class="choice-label"><input id="employment-0" name="employment_types" type="checkbox" value="正社員" aria-describedby="employment-types-error employment-0-error"> 正社員</label><p id="employment-0-error" class="field-error"></p><label class="choice-label"><input id="employment-1" name="employment_types" type="checkbox" value="契約社員" aria-describedby="employment-types-error employment-1-error"> 契約社員</label><p id="employment-1-error" class="field-error"></p><label class="choice-label"><input id="employment-2" name="employment_types" type="checkbox" value="派遣社員" aria-describedby="employment-types-error employment-2-error"> 派遣社員</label><p id="employment-2-error" class="field-error"></p><label class="choice-label"><input id="employment-3" name="employment_types" type="checkbox" value="パート/アルバイト" aria-describedby="employment-types-error employment-3-error"> パート/アルバイト</label><p id="employment-3-error" class="field-error"></p></div>
+                    <p id="employment-types-error" class="field-error"></p>
+                </fieldset>
+                <div class="form-group full-width">
+                    <label for="current-concerns">現状の不安</label>
+                    <textarea id="current-concerns" name="current_concerns" aria-describedby="current-concerns-count current-concerns-error" rows="4"></textarea>
+                    <p id="current-concerns-count" class="character-count">0 / 500文字</p>
+                    <p id="current-concerns-error" class="field-error"></p>
+                </div>
+                <div class="form-group full-width">
+                    <label for="referral-source">何を見て知ったか（任意）</label>
+                    <p id="referral-source-hint" class="field-hint">例：インターネット、チラシ、紹介、職業訓練中の案内など</p>
+                    <textarea id="referral-source" name="referral_source" aria-describedby="referral-source-hint referral-source-count referral-source-error" placeholder="何をきっかけに知ったかを入力してください。" rows="4"></textarea>
+                    <p id="referral-source-count" class="character-count">0 / 200文字</p>
+                    <p id="referral-source-error" class="field-error"></p>
+                </div>
+                <div class="form-group full-width">
+                    <label for="comments">自由記述</label>
+                    <textarea id="comments" name="comments" aria-describedby="comments-count comments-error" rows="4"></textarea>
+                    <p id="comments-count" class="character-count">0 / 1000文字</p>
+                    <p id="comments-error" class="field-error"></p>
+                </div>
+            </section>
+            <p id="form-error" class="form-error" role="alert" tabindex="-1"></p>
+            <div class="form-actions">
+                <button type="button" id="cancel-button" class="button-secondary">キャンセル</button>
+                <button type="submit" id="save-button" disabled>登録</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

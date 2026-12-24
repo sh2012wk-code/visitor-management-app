@@ -3,59 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>見学者管理システム</title>
-    <link rel="stylesheet" href="css/common.css">
-    <link rel="stylesheet" href="/css/visitor-list.css">
-    <script src="js/visitor-list.js" defer></script>
+    <title>見学者一覧 | 見学者管理システム</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script type="module" src="/js/visitor-list.js"></script>
 </head>
-<body>
-    <header>
-        <h1>見学者管理システム</h1>
-    </header>
-
+<body class="app-page">
+    <header><h1>見学者管理システム</h1></header>
     <main>
         <div class="page-header">
             <h2>見学者一覧</h2>
-            <button type="button" id="create-button">
-                新規登録
-            </button>
+            <a id="create-button" class="button" href="/visitor-form.html">新規登録</a>
         </div>
-
+        <section aria-label="簡易集計" class="summary-section">
+            <div class="summary-grid">
+                <div class="summary-card"><p class="summary-label">全登録者数</p><p id="total-count" class="summary-value">―</p></div>
+                <div class="summary-card"><p class="summary-label">今月の見学者数</p><p id="monthly-visit-count" class="summary-value">―</p></div>
+            </div>
+            <p id="summary-status" class="status-message" role="status">集計を取得しています。</p>
+            <p id="summary-error" class="form-error" role="alert"></p>
+        </section>
         <section class="search-section">
             <h3>検索・絞り込み</h3>
-            <form id="search-form">
-                <label for="keyword">キーワード</label>
-                <input type="text" id="keyword" name="keyword" placeholder="キーワードを入力">
-                <button type="submit">検索</button>
-                <button type="reset">リセット</button>
+            <form id="search-form" class="search-form" novalidate>
+                <div class="form-group">
+                    <label for="keyword">キーワード</label>
+                    <p id="keyword-hint" class="field-hint">100文字以内</p>
+                    <input type="text" id="keyword" name="keyword" aria-describedby="keyword-hint keyword-error" placeholder="氏名・フリガナ・担当者">
+                    <p id="keyword-error" class="field-error"></p>
+                </div>
+                <div class="form-group">
+                    <label for="visit-date">見学日</label>
+                    <input type="date" id="visit-date" name="visit_date" aria-describedby="visit-date-error">
+                    <p id="visit-date-error" class="field-error"></p>
+                </div>
+                <p id="search-error" class="form-error full-width" role="alert" tabindex="-1"></p>
+                <div class="form-actions full-width">
+                    <button type="submit">検索</button>
+                    <button type="reset" class="button-secondary">リセット</button>
+                </div>
             </form>
         </section>
-        <section class="visitor-list-section">
-
-            <p id="visitor-count"></p>
-            
-            <p id="error-message" role="alert"></p>
-
-            <table id="visitor-table">
-                <thead>
-                    <tr>
-                        <th scope="col">見学者ID</th>
-                        <th scope="col">氏名</th>
-                        <th scope="col">見学日</th>
-                        <th scope="col">担当者</th>
-                        <th scope="col">見学状況</th>
-                        <th scope="col">利用意向</th>
-                        <th scope="col">追客ステータス</th>
-                        <th scope="col">次回対応予定日</th>
-                        <th scope="col">備考</th>
-                    </tr>
-                </thead>
-            
-                <tbody id="visitor-table-body">
-                </tbody>
-
-            </table>
-        
+        <section id="list-section" class="visitor-list-section" aria-label="検索結果">
+            <p id="visitor-count" aria-live="polite">検索結果：―</p>
+            <p id="list-status" class="status-message" role="status">見学者情報を取得しています。</p>
+            <p id="error-message" class="form-error" role="alert"></p>
+            <div class="table-wrapper" tabindex="0" aria-label="見学者一覧表">
+                <table id="visitor-table" class="data-table visitor-table">
+                    <thead><tr><th scope="col">見学者ID</th><th scope="col">氏名</th><th scope="col">フリガナ</th><th scope="col">見学日</th><th scope="col">担当者</th><th scope="col">次回対応予定日</th><th scope="col">詳細</th></tr></thead>
+                    <tbody id="visitor-table-body"></tbody>
+                </table>
+            </div>
         </section>
     </main>
 </body>

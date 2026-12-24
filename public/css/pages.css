@@ -287,3 +287,39 @@
         flex: 1;
     }
 }
+
+/* 新仕様画面の追加レイアウト */
+.app-page .search-form {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.app-page .summary-section .status-message,
+.app-page .summary-section .form-error {
+    margin: 0 0 16px;
+}
+
+.app-page .visitor-list-section > p {
+    margin: 0 0 12px;
+}
+
+.app-page .certificate-item {
+    margin-top: 12px;
+}
+
+.app-page .certificate-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.app-page .detail-section > .detail-actions {
+    margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+    .app-page .search-form,
+    .app-page .certificate-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

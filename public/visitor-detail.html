@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>見学者詳細 | 見学者管理システム</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script type="module" src="/js/visitor-detail.js"></script>
+</head>
+<body class="app-page">
+    <header><h1>見学者管理システム</h1></header>
+    <main>
+        <div class="page-header"><h2 id="page-title">見学者詳細</h2><a class="button button-secondary" href="/">一覧へ戻る</a></div>
+        <p id="load-status" class="status-message" role="status">読み込み中...</p>
+        <p id="load-error" class="form-error" role="alert" tabindex="-1"></p>
+        <div id="detail-content" hidden>
+            <section class="visitor-summary">
+                <p>見学者ID：<span id="visitor-id">―</span></p>
+                <h3 id="visitor-name">―</h3>
+                <p>見学日：<span id="visitor-date">―</span></p>
+            </section>
+            <div class="detail-tabs" role="tablist" aria-label="見学者情報">
+                <button type="button" id="basic-tab" class="tab-button" role="tab" aria-controls="basic-panel" aria-selected="true" tabindex="0">基本情報</button>
+                <button type="button" id="survey-tab" class="tab-button" role="tab" aria-controls="survey-panel" aria-selected="false" tabindex="-1">アンケート</button>
+                <button type="button" id="followup-tab" class="tab-button" role="tab" aria-controls="followup-panel" aria-selected="false" tabindex="-1">追客情報</button>
+            </div>
+            <section id="basic-panel" class="detail-panel" role="tabpanel" aria-labelledby="basic-tab" tabindex="0">
+                <section class="detail-section">
+                    <h3>基本情報</h3>
+                    <dl class="detail-grid"><div class="detail-item"><dt>氏名</dt><dd data-field="name">―</dd></div><div class="detail-item"><dt>フリガナ</dt><dd data-field="name_kana">―</dd></div><div class="detail-item"><dt>性別</dt><dd data-field="gender">―</dd></div><div class="detail-item"><dt>生年月日</dt><dd data-field="birth_date">―</dd></div><div class="detail-item"><dt>電話番号</dt><dd data-field="phone">―</dd></div><div class="detail-item"><dt>メールアドレス</dt><dd data-field="email">―</dd></div><div class="detail-item full-width"><dt>住所</dt><dd data-field="address">―</dd></div></dl>
+                </section>
+                <section class="detail-section">
+                    <h3>障害関連情報</h3>
+                    <dl class="detail-grid"><div class="detail-item full-width"><dt>障害名</dt><dd data-field="disability_name">―</dd></div><div class="detail-item"><dt>服薬</dt><dd data-field="medication">―</dd></div><div class="detail-item"><dt>発作の有無</dt><dd data-field="seizure">―</dd></div><div class="detail-item full-width"><dt>障害経緯及び現在の状況</dt><dd data-field="disability_history">―</dd></div></dl>
+                    <h4>手帳情報</h4>
+                    <p id="certificates-empty" class="empty-message" hidden>手帳情報未登録</p>
+                    <div id="certificates-table" hidden><div class="table-wrapper" tabindex="0" aria-label="手帳一覧"><table class="data-table"><thead><tr><th scope="col">手帳区分</th><th scope="col">等級</th><th scope="col">取得年月</th></tr></thead><tbody id="certificate-table-body"></tbody></table></div></div>
+                </section>
+                <section class="detail-section">
+                    <h3>見学情報・備考</h3>
+                    <dl class="detail-grid"><div class="detail-item"><dt>見学日</dt><dd data-field="actual_visit_date">―</dd></div><div class="detail-item"><dt>担当者</dt><dd data-field="staff_name">―</dd></div><div class="detail-item full-width"><dt>備考</dt><dd data-field="remarks">―</dd></div></dl>
+                </section>
+                <p id="delete-error" class="form-error" role="alert" tabindex="-1"></p>
+                <div class="detail-actions"><button type="button" id="delete-button" class="button-danger">削除</button><a id="edit-button" class="button">編集</a></div>
+            </section>
+            <section id="survey-panel" class="detail-panel" role="tabpanel" aria-labelledby="survey-tab" tabindex="0" hidden>
+                <section class="detail-section">
+                    <h3>アンケート情報</h3>
+                    <p id="survey-empty" class="empty-message" hidden>アンケートは未登録です。</p>
+                    <div id="survey-data" hidden><dl class="detail-grid"><div class="detail-item"><dt>回答日</dt><dd data-field="response_date">―</dd></div><div class="detail-item"><dt>希望収入（額面）</dt><dd data-field="desired_income">―</dd></div><div class="detail-item"><dt>希望職種</dt><dd data-field="desired_occupation">―</dd></div><div class="detail-item"><dt>希望する雇用形態</dt><dd data-field="employment_types">―</dd></div><div class="detail-item"><dt>希望勤務地</dt><dd data-field="desired_work_location">―</dd></div><div class="detail-item full-width"><dt>現状の不安</dt><dd data-field="current_concerns">―</dd></div><div class="detail-item full-width"><dt>何を見て知ったか</dt><dd data-field="referral_source">―</dd></div><div class="detail-item full-width"><dt>自由記述</dt><dd data-field="comments">―</dd></div></dl></div>
+                    <div class="detail-actions"><a id="survey-link" class="button">登録・編集</a></div>
+                </section>
+            </section>
+            <section id="followup-panel" class="detail-panel" role="tabpanel" aria-labelledby="followup-tab" tabindex="0" hidden>
+                <section class="detail-section">
+                    <h3>次回対応予定日</h3>
+                    <form id="followup-date-form" class="record-form" novalidate>
+                <div class="form-group">
+                    <label for="next-followup-date">次回対応予定日</label>
+                    <p id="next-followup-date-hint" class="field-hint">空欄で更新すると予定日を解除します。</p>
+                    <input type="date" id="next-followup-date" name="next_followup_date" aria-describedby="next-followup-date-hint next-followup-date-error">
+                    <p id="next-followup-date-error" class="field-error"></p>
+                </div>
+                        <p id="followup-date-error" class="form-error" role="alert" tabindex="-1"></p>
+                        <p id="followup-date-status" class="status-message" role="status"></p>
+                        <div class="form-actions"><button type="submit" id="followup-date-save">更新</button></div>
+                    </form>
+                </section>
+                <section class="detail-section">
+                    <h3>追客履歴</h3>
+                    <p id="histories-empty" class="empty-message" hidden>追客履歴は未登録です。</p>
+                    <div id="histories-table" hidden><div class="table-wrapper" tabindex="0" aria-label="追客履歴一覧"><table class="data-table"><thead><tr><th scope="col">対応日</th><th scope="col">対応方法</th><th scope="col">対応担当者</th><th scope="col">対応内容</th></tr></thead><tbody id="history-table-body"></tbody></table></div></div>
+                    <div class="detail-actions"><a id="followup-link" class="button">履歴登録</a></div>
+                </section>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

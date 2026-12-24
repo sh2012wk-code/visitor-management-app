@@ -1,98 +1,133 @@
-let visitors = [];
+import { requestApi, ApiError } from "./api.js";
+import { buildVisitorUrl, formatDisplayValue, getTextError, isValidDate, normalizeOptionalValue, clearFieldError, clearFormErrors, renderFormErrors } from "./common.js";
 
-const tbody = document.getElementById("visitor-table-body");
-const visitorCount = document.getElementById("visitor-count");
-const searchForm = document.getElementById("search-form");
-const keywordInput = document.getElementById("keyword");
-const errorMessage = document.getElementById("error-message");
+async function initVisitorList() {
+    const el = id => document.getElementById(id);
+    const form = el("search-form"), tbody = el("visitor-table-body");
+    const keyword = el("keyword"), visitDate = el("visit-date");
+    const count = el("visitor-count"), status = el("list-status"), error = el("error-message");
+    const formError = el("search-error"), listSection = el("list-section");
+    const targets = new Map([
+        ["keyword", { controls: [keyword], errorElement: el("keyword-error") }],
+        ["visit_date", { controls: [visitDate], errorElement: el("visit-date-error") }]
+    ]);
+    let latestRequestId = 0;
+    el("create-button").href = buildVisitorUrl("/visitor-form.html");
 
-function renderVisitors(visitors) {
-    tbody.innerHTML = "";
-
-    visitorCount.textContent = `全${visitors.length}件`;
-
-    if (visitors.length === 0) {
-        const tr = document.createElement("tr");
-        const td = document.createElement("td");
-
-        td.colSpan = 9;
-        td.textContent = "該当する見学者が見つかりませんでした。";
-        td.classList.add("empty-message");
-
-        tr.appendChild(td);
-        tbody.appendChild(tr);
-
-        return;
+    function resetList() {
+        tbody.replaceChildren();
+        count.textContent = "検索結果：―";
+        status.textContent = "";
+        error.textContent = "";
     }
 
-    for (const visitor of visitors) {
-        const tr = document.createElement("tr"); //空のtrを生成
-
-        const values = [
-            visitor.id,
-            visitor.name,
-            visitor.visitDate,
-            visitor.staff,
-            visitor.visitStatus,
-            visitor.intention,
-            visitor.followupStatus,
-            visitor.nextFollowupDate,
-            visitor.notes
-        ];
-
-        for (const value of values) { //要素を取り出す
-            const td = document.createElement("td");
-            td.textContent = value;
-            tr.appendChild(td); //子要素を生成 
+    // APIの返却順をそのまま使用し、表示する項目を限定する。
+    function render(data) {
+        if (!Array.isArray(data.items) || !Number.isSafeInteger(data.count) || data.count !== data.items.length) {
+            throw new Error("一覧の応答形式が正しくありません。");
         }
-
-        tbody.appendChild(tr);
-    }
-}
-
-async function loadVisitors() {
-    errorMessage.textContent = "";
-
-    try {
-        const response = await fetch("/api/visitors");
-        
-        if (!response.ok) {
-            throw new Error(`HTTP Error: ${response.status}`);
+        const fragment = document.createDocumentFragment();
+        if (data.count === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 7;
+            cell.className = "empty-message";
+            cell.textContent = "該当する見学者が見つかりませんでした。";
+            row.append(cell);
+            fragment.append(row);
         }
-        visitors = await response.json(); //jsonをjsデータに変換
-
-        renderVisitors(visitors);
-
-    } catch(error) {
-        console.log(error);
-        errorMessage.textContent = "情報の取得に失敗しました";
-        tbody.innerHTML = "";
-        visitorCount.textContent = "";
+        for (const visitor of data.items) {
+            const row = document.createElement("tr");
+            for (const key of ["id", "name", "name_kana", "actual_visit_date", "staff_name", "next_followup_date"]) {
+                const cell = document.createElement("td");
+                cell.textContent = formatDisplayValue(visitor[key]);
+                row.append(cell);
+            }
+            const cell = document.createElement("td");
+            const link = document.createElement("a");
+            link.href = buildVisitorUrl("/visitor-detail.html", visitor.id);
+            link.textContent = "詳細";
+            link.setAttribute("aria-label", `${visitor.name}の詳細`);
+            cell.append(link);
+            row.append(cell);
+            fragment.append(row);
+        }
+        tbody.replaceChildren(fragment);
+        count.textContent = `検索結果：${data.count}件`;
     }
-}
-loadVisitors();
 
+    // 成功・失敗・finallyのいずれも最新の検索だけが画面を更新する。
+    async function search() {
+        const requestId = ++latestRequestId;
+        resetList();
+        clearFormErrors(form, formError);
+        const fieldErrors = {};
+        const keywordError = getTextError(keyword.value, { label: "キーワード", maxLength: 100 });
+        if (keywordError) fieldErrors.keyword = keywordError;
+        if (visitDate.validity.badInput || (visitDate.value && !isValidDate(visitDate.value))) {
+            fieldErrors.visit_date = "見学日は正しい日付で入力してください。";
+        }
+        if (Object.keys(fieldErrors).length) {
+            listSection.removeAttribute("aria-busy");
+            renderFormErrors(form, formError, { fieldErrors, targets });
+            return;
+        }
+        const params = new URLSearchParams();
+        const normalized = normalizeOptionalValue(keyword.value);
+        if (normalized !== null) params.set("keyword", normalized);
+        if (visitDate.value) params.set("visit_date", visitDate.value);
+        const query = params.toString();
+        status.textContent = "見学者情報を取得しています。";
+        listSection.setAttribute("aria-busy", "true");
+        try {
+            const data = await requestApi(`/api/visitors${query ? `?${query}` : ""}`);
+            if (requestId !== latestRequestId) return;
+            render(data);
+        } catch (e) {
+            if (requestId !== latestRequestId) return;
+            resetList();
+            if (e instanceof ApiError && e.code === "VALIDATION_ERROR") {
+                renderFormErrors(form, formError, { fieldErrors: e.fieldErrors, message: e.message, targets });
+            } else {
+                error.textContent = "見学者情報の取得に失敗しました。検索またはリセットで再取得してください。";
+            }
+        } finally {
+            if (requestId === latestRequestId) {
+                status.textContent = "";
+                listSection.removeAttribute("aria-busy");
+            }
+        }
+    }
 
-searchForm.addEventListener("submit", (event) => {
-    event.preventDefault(); //再読み込み停止 /type="submit"の為
+    async function loadSummary() {
+        const total = el("total-count"), monthly = el("monthly-visit-count");
+        try {
+            const data = await requestApi("/api/summary");
+            if (![data.total_count, data.monthly_visit_count].every(n => Number.isSafeInteger(n) && n >= 0) ||
+                data.monthly_visit_count > data.total_count) throw new Error("集計の応答形式が不正です。");
+            total.textContent = `${data.total_count}名`;
+            monthly.textContent = `${data.monthly_visit_count}名`;
+        } catch {
+            total.textContent = "―";
+            monthly.textContent = "―";
+            el("summary-error").textContent = "集計を取得できませんでした。ページを再読み込みしてください。";
+        } finally {
+            el("summary-status").textContent = "";
+        }
+    }
 
-    const keyword = keywordInput.value.trim();
-
-    const filteredVisitors = visitors.filter((visitor) => {
-        return visitor.name.includes(keyword)
-            || visitor.staff.includes(keyword)
-            || visitor.notes.includes(keyword);
+    form.addEventListener("submit", event => { event.preventDefault(); void search(); });
+    form.addEventListener("reset", event => {
+        event.preventDefault();
+        keyword.value = "";
+        visitDate.value = "";
+        void search();
     });
+    for (const [key, target] of targets) {
+        target.controls[0].addEventListener("input", () => clearFieldError(target));
+    }
+    void search();
+    void loadSummary();
+}
 
-    renderVisitors(filteredVisitors);
-});
-
-searchForm.addEventListener("reset", () => {
-    renderVisitors(visitors);
-});
-
-const createButton = document.getElementById("create-button");
-
-createButton.addEventListener("click", () => {
-    window.location.href = "/visitor-form.html";
-});
+initVisitorList();
