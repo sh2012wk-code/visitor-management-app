@@ -122,11 +122,18 @@ async function runTests() {
             assert.equal(result.body.error.code, expectedCode);
 
             if (expectedField !== undefined) {
-                assert.ok(
-                    Object.hasOwn(
-                        result.body.error.field_errors,
-                        expectedField
-                    )
+                const fieldErrors =
+                    result.body.error.field_errors;
+
+                // 期待する項目エラーキーだけが返されること
+                assert.deepEqual(
+                    Object.keys(fieldErrors),
+                    [expectedField]
+                );
+
+                assert.equal(
+                    typeof fieldErrors[expectedField],
+                    "string"
                 );
             }
 
@@ -481,7 +488,7 @@ async function runTests() {
                     data,
                     400,
                     "VALIDATION_ERROR",
-                    `certificates.0.${key}`
+                    `certificates[0].${key}`
                 );
             }
 
@@ -521,6 +528,131 @@ async function runTests() {
                     400,
                     "VALIDATION_ERROR",
                     field
+                );
+            }
+
+            // T-10：手帳情報のエラーパスを検証する
+            const validCertificates = [
+                {
+                    certificate_type: "身体障害者手帳",
+                    certificate_grade: null,
+                    certificate_acquired_month: null
+                },
+                {
+                    certificate_type: "療育手帳",
+                    certificate_grade: null,
+                    certificate_acquired_month: null
+                },
+                {
+                    certificate_type: "精神障害者保健福祉手帳",
+                    certificate_grade: null,
+                    certificate_acquired_month: null
+                }
+            ];
+
+            const invalidCertificateCases = [
+                {
+                    // 配列形式の不正
+                    certificates: null,
+                    field: "certificates"
+                },
+                {
+                    // 最大件数超過
+                    certificates: [
+                        ...validCertificates,
+                        validCertificates[0]
+                    ],
+                    field: "certificates"
+                },
+                {
+                    // 同一手帳区分の重複
+                    certificates: [
+                        validCertificates[0],
+                        validCertificates[0]
+                    ],
+                    field: "certificates"
+                },
+                {
+                    // 2件目の要素が不正
+                    certificates: [
+                        validCertificates[0],
+                        null
+                    ],
+                    field: "certificates[1]"
+                },
+                {
+                    // 3件目の要素が不正
+                    certificates: [
+                        validCertificates[0],
+                        validCertificates[1],
+                        null
+                    ],
+                    field: "certificates[2]"
+                },
+                {
+                    // 2件目の等級が不正
+                    certificates: [
+                        validCertificates[0],
+                        {
+                            ...validCertificates[1],
+                            certificate_grade: "あ".repeat(21)
+                        }
+                    ],
+                    field: "certificates[1].certificate_grade"
+                },
+                {
+                    // 3件目の取得年月が不正
+                    certificates: [
+                        validCertificates[0],
+                        validCertificates[1],
+                        {
+                            ...validCertificates[2],
+                            certificate_acquired_month: "2020-13"
+                        }
+                    ],
+                    field:
+                        "certificates[2].certificate_acquired_month"
+                },
+                {
+                    // 未定義のキー
+                    certificates: [
+                        {
+                            ...validCertificates[0],
+                            id: 1
+                        }
+                    ],
+                    field: "certificates[0].id"
+                },
+                {
+                    // 確認済みでも手帳区分の検証を省略しない
+                    certificates: [
+                        validCertificates[0],
+                        {
+                            ...validCertificates[1],
+                            certificate_type: "その他"
+                        }
+                    ],
+                    confirm_duplicate: true,
+                    field: "certificates[1].certificate_type"
+                }
+            ];
+
+            for (const testCase of invalidCertificateCases) {
+                const data = {
+                    ...baseData,
+                    certificates: testCase.certificates
+                };
+
+                if (testCase.confirm_duplicate === true) {
+                    data.confirm_duplicate = true;
+                }
+
+                await assertRejectedUpdate(
+                    visitorId,
+                    data,
+                    400,
+                    "VALIDATION_ERROR",
+                    testCase.field
                 );
             }
 

@@ -172,7 +172,7 @@ function validateVisitor(data, isUpdate = false) {
     // 手帳情報を1件ずつ検証・正規化する
     const certificates = data.certificates.map(
         (certificate, index) => {
-            const field = `certificates.${index}`;
+            const field = `certificates[${index}]`;
 
             validation.validateObject(
                 certificate,

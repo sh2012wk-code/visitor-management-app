@@ -397,6 +397,14 @@ async function runTests() {
                 "VALIDATION_ERROR"
             );
 
+            const fieldErrors = result.body.error.field_errors;
+
+            // 期待する項目エラーキーだけが返されること
+            assert.deepEqual(
+                Object.keys(fieldErrors),
+                [field]
+            );
+
             assert.equal(
                 typeof result.body.error.field_errors[field],
                 "string"
@@ -690,22 +698,22 @@ async function runTests() {
             {
                 label: "要素がnull",
                 value: [null],
-                field: "certificates.0"
+                field: "certificates[0]"
             },
             {
                 label: "要素が文字列",
                 value: ["身体障害者手帳"],
-                field: "certificates.0"
+                field: "certificates[0]"
             },
             {
                 label: "要素が配列",
                 value: [[]],
-                field: "certificates.0"
+                field: "certificates[0]"
             },
             {
                 label: "手帳区分のキー欠落",
                 value: [{}],
-                field: "certificates.0.certificate_type"
+                field: "certificates[0].certificate_type"
             },
             {
                 label: "未定義のキー",
@@ -713,7 +721,7 @@ async function runTests() {
                     certificate_type: "身体障害者手帳",
                     id: 1
                 }],
-                field: "certificates.0.id"
+                field: "certificates[0].id"
             },
             {
                 label: "2件目の要素が不正",
@@ -721,7 +729,7 @@ async function runTests() {
                     { certificate_type: "身体障害者手帳" },
                     null
                 ],
-                field: "certificates.1"
+                field: "certificates[1]"
             }
         ];
 
@@ -754,7 +762,7 @@ async function runTests() {
                         { certificate_type: value }
                     ]
                 },
-                "certificates.0.certificate_type"
+                "certificates[0].certificate_type"
             );
 
             console.log(`OK: 手帳区分不正（${label}）`);
@@ -777,7 +785,7 @@ async function runTests() {
                         }
                     ]
                 },
-                "certificates.0.certificate_grade"
+                "certificates[0].certificate_grade"
             );
 
             console.log(`OK: 手帳等級不正（${label}）`);
@@ -815,10 +823,98 @@ async function runTests() {
                         }
                     ]
                 },
-                "certificates.0.certificate_acquired_month"
+                "certificates[0].certificate_acquired_month"
             );
 
             console.log(`OK: 手帳取得年月不正（${label}）`);
+        }
+
+        // T-10：2件目・3件目の手帳エラーパスを検証する
+        const indexedCertificateCases = [
+            {
+                label: "3件目の要素が不正",
+                certificates: [
+                    {
+                        certificate_type: "身体障害者手帳"
+                    },
+                    {
+                        certificate_type: "療育手帳"
+                    },
+                    null
+                ],
+                field: "certificates[2]"
+            },
+            {
+                label: "2件目の等級が不正",
+                certificates: [
+                    {
+                        certificate_type: "身体障害者手帳"
+                    },
+                    {
+                        certificate_type: "療育手帳",
+                        certificate_grade: "あ".repeat(21)
+                    }
+                ],
+                field: "certificates[1].certificate_grade"
+            },
+            {
+                label: "3件目の取得年月が不正",
+                certificates: [
+                    {
+                        certificate_type: "身体障害者手帳"
+                    },
+                    {
+                        certificate_type: "療育手帳"
+                    },
+                    {
+                        certificate_type: "精神障害者保健福祉手帳",
+                        certificate_acquired_month: "2020-13"
+                    }
+                ],
+                field: "certificates[2].certificate_acquired_month"
+            }
+        ];
+
+        // 全5テーブルのデータを取得する
+        function getIndexedCertificateSnapshot() {
+            const tables = [
+                "visitors",
+                "visitor_certificates",
+                "surveys",
+                "survey_employment_types",
+                "followup_histories"
+            ];
+
+            return Object.fromEntries(
+                tables.map(table => [
+                    table,
+                    db.prepare(
+                        `SELECT * FROM ${table} ORDER BY id`
+                    ).all()
+                ])
+            );
+        }
+
+        for (const testCase of indexedCertificateCases) {
+            const before = getIndexedCertificateSnapshot();
+
+            await assertValidationError(
+                {
+                    ...validData,
+                    certificates: testCase.certificates
+                },
+                testCase.field
+            );
+
+            // 登録拒否時に全テーブルが変更されていないこと
+            assert.deepEqual(
+                getIndexedCertificateSnapshot(),
+                before
+            );
+
+            assert.equal(db.isTransaction, false);
+
+            console.log(`OK: T-10 ${testCase.label}`);
         }
 
         // 同一手帳区分の重複を検証する
@@ -1140,7 +1236,7 @@ async function runTests() {
                     }
                 ]
             },
-            "certificates.0.certificate_type"
+            "certificates[0].certificate_type"
         );
 
         console.log("OK: 確認済み登録時の手帳情報検証");
