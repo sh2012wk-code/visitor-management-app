@@ -26,6 +26,10 @@ const {
 } = require("./src/routes/visitorRoutes");
 
 const {
+    createSummaryRoutes
+} = require("./src/routes/summaryRoutes");
+
+const {
     errorHandler
 } = require("./src/middlewares/errorHandler");
 
@@ -41,6 +45,7 @@ function createApp(db) {
     const followupService = createFollowupService(repository, db);
     const controller = createVisitorController(service, surveyService, followupService);
     const routes = createVisitorRoutes(controller);
+    const summaryRoutes = createSummaryRoutes(controller);
 
     // JSONの解析
     app.use(express.json());
@@ -52,6 +57,7 @@ function createApp(db) {
 
     // APIルーティング
     app.use("/api/visitors", routes);
+    app.use("/api/summary", summaryRoutes);
 
     // 存在しないAPIへのアクセス
     app.use("/api", (req, res, next) => {

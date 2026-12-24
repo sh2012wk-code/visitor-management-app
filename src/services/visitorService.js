@@ -4,7 +4,8 @@ const validation = require("../utils/validation");
 const { AppError } = require("../utils/errors");
 const {
     normalizeTimestamp,
-    getNowUtc
+    getNowUtc,
+    getCurrentMonthJst
 } = require("../utils/date");
 
 const {
@@ -47,6 +48,18 @@ function createVisitorService(visitorRepository, db) {
             items,
             count: items.length
         };
+    }
+
+    // 全登録者数と当月の見学者数を取得する
+    function getSummary(query) {
+        // 集計APIはクエリパラメーターを受け付けない
+        validation.validateObject(query, []);
+
+        const currentMonth = getCurrentMonthJst();
+
+        return visitorRepository.getSummary(
+            currentMonth
+        );
     }
 
     // 指定された見学者の詳細情報を取得する
@@ -240,7 +253,8 @@ function createVisitorService(visitorRepository, db) {
         getVisitorDetail,
         createVisitor,
         updateVisitor,
-        deleteVisitor
+        deleteVisitor,
+        getSummary
     };
 }
 

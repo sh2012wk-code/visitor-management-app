@@ -3,8 +3,11 @@
   "version": "1.0.0",
   "description": "見学者・アンケート・追客管理Webアプリケーション",
   "scripts": {
-    "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+      "start": "node server.js",
+      "test": "npm run test:common && npm run test:db && npm run test:api",
+      "test:common": "node tests/testCommon.js",
+      "test:db": "node tests/testDatabaseConstraints.js",
+      "test:api": "node tests/testVisitorList.js && node tests/testVisitorDetail.js && node tests/testVisitorCreate.js && node tests/testVisitorUpdate.js && node tests/testVisitorDelete.js && node tests/testSurvey.js && node tests/testFollowup.js && node tests/testSummary.js"
   },
   "repository": {
     "type": "git",

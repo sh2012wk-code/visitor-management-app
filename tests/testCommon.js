@@ -35,6 +35,14 @@ const {
 const { createApp } = require("../app");
 
 const {
+    createVisitorRepository
+} = require("../src/repositories/visitorRepository");
+
+const {
+    createVisitorService
+} = require("../src/services/visitorService");
+
+const {
     sendSuccess
 } = require("../src/utils/response");
 
@@ -197,7 +205,99 @@ try {
         undefined
     );
 
+    // 独立した2つのDB・Repository・Serviceを検証する
+    const dbB = createTestDatabase();
+
+    try {
+        const appB = createApp(dbB);
+
+        assert.equal(typeof appB, "function");
+        assert.notEqual(app, appB);
+
+        const repositoryA = createVisitorRepository(db);
+        const repositoryB = createVisitorRepository(dbB);
+
+        const serviceA = createVisitorService(repositoryA, db);
+        const serviceB = createVisitorService(repositoryB, dbB);
+
+        const validData = {
+            name: "  依存性注入テストA  ",
+            actual_visit_date: getTodayJst(),
+            staff_name: "テスト担当者",
+            certificates: []
+        };
+
+        // 両方のDBが独立した初期状態であること
+        assert.equal(serviceA.getAllVisitors({}).count, 0);
+        assert.equal(serviceB.getAllVisitors({}).count, 0);
+
+        // DB Aに登録してもDB Bには影響しない
+        const idA = serviceA.createVisitor(validData);
+
+        assert.equal(serviceA.getAllVisitors({}).count, 1);
+        assert.equal(serviceB.getAllVisitors({}).count, 0);
+
+        // DB Bに別の見学者を登録する
+        const idB = serviceB.createVisitor({
+            ...validData,
+            name: "依存性注入テストB"
+        });
+
+        assert.equal(serviceA.getAllVisitors({}).count, 1);
+        assert.equal(serviceB.getAllVisitors({}).count, 1);
+
+        // それぞれのDBから正しい情報を取得する
+        assert.equal(
+            serviceA.getVisitorDetail(String(idA)).visitor.name,
+            "依存性注入テストA"
+        );
+
+        assert.equal(
+            serviceB.getVisitorDetail(String(idB)).visitor.name,
+            "依存性注入テストB"
+        );
+
+        assert.equal(db.isTransaction, false);
+        assert.equal(dbB.isTransaction, false);
+
+    } finally {
+        dbB.close();
+    }
+
+    // 不正入力時にRepository・DBへアクセスしないことを検証する
+    const noDatabaseAccess = new Proxy({}, {
+        get(target, property) {
+            throw new Error(
+                `予期しないDBアクセス: ${String(property)}`
+            );
+        }
+    });
+
+    const isolatedService = createVisitorService(
+        noDatabaseAccess,
+        noDatabaseAccess
+    );
+
+    assert.throws(
+        () => isolatedService.createVisitor({
+            name: "",
+            actual_visit_date: getTodayJst(),
+            staff_name: "テスト担当者",
+            certificates: []
+        }),
+        ValidationError
+    );
+
+    // 追加検証後も開発用DBが読み込まれていないこと
+    assert.equal(
+        require.cache[
+            require.resolve("../src/database/database")
+        ],
+        undefined
+    );
+
     console.log("OK: アプリ生成・開発用DB分離");
+
 } finally {
     db.close();
 }

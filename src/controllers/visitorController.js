@@ -23,6 +23,20 @@ function createVisitorController(
         }
     }
 
+    // 簡易集計の取得リクエストを処理する
+    function getSummary(req, res, next) {
+        try {
+            const data = visitorService.getSummary(
+                req.query
+            );
+
+            return sendSuccess(res, data);
+
+        } catch (error) {
+            next(error);
+        }
+    }
+
     // 見学者詳細取得リクエストを処理する
     function getVisitorDetail(req, res, next) {
         try {
@@ -166,7 +180,8 @@ function createVisitorController(
         createSurvey,
         updateSurvey,
         updateFollowupDate,
-        createFollowupHistory
+        createFollowupHistory,
+        getSummary
     };
 }
 module.exports = { createVisitorController };

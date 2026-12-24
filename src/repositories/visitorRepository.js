@@ -502,6 +502,23 @@ function createVisitorRepository(db) {
         return result.lastInsertRowid;
     }
 
+    // 全登録者数と当月の見学者数を取得する
+    function getSummary(currentMonth) {
+        const sql = `
+            SELECT
+                COUNT(*) AS total_count,
+                COUNT(
+                    CASE
+                        WHEN substr(actual_visit_date, 1, 7) = ?
+                        THEN 1
+                    END
+                ) AS monthly_visit_count
+            FROM visitors
+        `;
+
+        return db.prepare(sql).get(currentMonth);
+    }
+
     return {
         findAll,             // 一覧・検索
         findById,            // 見学者基本情報
@@ -521,7 +538,8 @@ function createVisitorRepository(db) {
         createEmploymentType,  // 希望雇用形態登録
         deleteEmploymentTypes,  // 希望雇用形態削除
         updateFollowupDate,     // 次回対応予定日更新
-        createFollowupHistory   // 追客履歴更新
+        createFollowupHistory,   // 追客履歴登録
+        getSummary              //  簡易集計
     };
 }
 
