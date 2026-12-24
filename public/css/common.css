@@ -62,3 +62,256 @@ input[type="text"] {
     border-radius: 6px;
     font-size: 14px;
 }
+
+/* ========================================
+   新仕様の共通デザイン
+   app-pageを持つ画面に限定して適用する
+   ======================================== */
+
+.app-page {
+    --color-primary-hover: #1d4ed8;
+    --color-muted: #64748b;
+    --color-danger: #b91c1c;
+    --color-danger-border: #dc2626;
+    --color-danger-background: #fef2f2;
+    --color-success: #166534;
+    --color-success-background: #f0fdf4;
+    --color-disabled: #e5e7eb;
+    --radius-small: 6px;
+    --radius-medium: 8px;
+}
+
+/* hidden属性による非表示を優先する */
+.app-page [hidden] {
+    display: none !important;
+}
+
+/* 共通ボタン・ボタン形式のリンク */
+.app-page button,
+.app-page .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-small);
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.app-page button:hover:not(:disabled),
+.app-page .button:hover {
+    background-color: var(--color-primary-hover);
+    opacity: 1;
+}
+
+/* キャンセル・戻る等の補助ボタン */
+.app-page .button-secondary {
+    background-color: var(--color-white);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+.app-page .button-secondary:hover:not(:disabled) {
+    background-color: #f1f5f9;
+}
+
+/* 削除などの注意を要する操作 */
+.app-page .button-danger {
+    background-color: var(--color-danger);
+}
+
+.app-page .button-danger:hover:not(:disabled) {
+    background-color: #991b1b;
+}
+
+/* 無効化されたボタン */
+.app-page button:disabled {
+    background-color: var(--color-disabled);
+    color: var(--color-muted);
+    border-color: var(--color-border);
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+/* キーボード操作時のフォーカス */
+.app-page :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* 共通入力欄 */
+.app-page :is(
+    input:not([type]),
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="date"],
+    input[type="month"],
+    input[type="search"],
+    select,
+    textarea
+) {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: var(--color-white);
+    color: var(--color-text);
+    font: inherit;
+}
+
+/* 複数行入力欄 */
+.app-page textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* フォーム項目の基本構造 */
+.app-page .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.app-page .form-group > label,
+.app-page legend {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* 選択項目のグループ */
+.app-page fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+}
+
+.app-page .choice-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+}
+
+.app-page .choice-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+/* チェックボックス・ラジオボタン */
+.app-page :is(
+    input[type="checkbox"],
+    input[type="radio"]
+) {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-primary);
+}
+
+/* 無効化された入力欄 */
+.app-page :is(input, select, textarea):disabled {
+    background-color: var(--color-disabled);
+    color: var(--color-muted);
+    cursor: not-allowed;
+}
+
+/* 必須マーク */
+.app-page .required-mark {
+    color: var(--color-danger);
+    font-weight: 600;
+}
+
+/* 補足説明・文字数カウンター */
+.app-page .field-hint,
+.app-page .character-count {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+.app-page .character-count {
+    text-align: right;
+}
+
+/* 項目エラーメッセージ */
+.app-page .field-error {
+    margin: 0;
+    color: var(--color-danger);
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* エラー状態の入力欄 */
+.app-page :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--color-danger-border);
+    outline: 1px solid var(--color-danger-border);
+}
+
+/* フォーム全体・処理結果のメッセージ */
+.app-page .form-error,
+.app-page .status-message {
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    font-size: 14px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.app-page .form-error {
+    color: var(--color-danger);
+    background-color: var(--color-danger-background);
+    border-color: #fca5a5;
+}
+
+.app-page .status-message {
+    background-color: var(--color-white);
+}
+
+.app-page .status-message.is-success {
+    color: var(--color-success);
+    background-color: var(--color-success-background);
+    border-color: #bbf7d0;
+}
+
+/* メッセージが空の場合は表示しない */
+.app-page .field-error:empty,
+.app-page .form-error:empty,
+.app-page .status-message:empty {
+    display: none;
+}
+
+/* エラー領域にフォーカスした場合 */
+.app-page .form-error:focus {
+    outline: 2px solid var(--color-danger-border);
+    outline-offset: 2px;
+}
+
+/* 送信中のフォーム */
+.app-page form[aria-busy="true"] {
+    cursor: progress;
+}
+
+/* 未登録・検索結果なし等の表示 */
+.app-page .empty-message {
+    padding: 24px;
+    color: var(--color-muted);
+    text-align: center;
+}
