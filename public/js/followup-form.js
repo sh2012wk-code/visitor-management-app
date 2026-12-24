@@ -49,18 +49,21 @@ async function initFollowupForm() {
             const release=beginFormSubmission(form,save);
             if(!release) return;
             let failure;
+            let navigating = false;
             try {
                 const result=await requestApi(`/api/visitors/${visitorId}/followup-histories`,{method:"POST",body:data});
                 window.alert(result.message);
                 window.location.assign(returnUrl);
+                navigating = true;
             } catch(e) {failure=e;}
-            finally {release();}
+            finally { if (!navigating) release(); }
             if(failure) {
                 const uncertain=!(failure instanceof ApiError)||["network","invalid_response"].includes(failure.kind);
                 renderFormErrors(form,formError,{fieldErrors:failure instanceof ApiError?failure.fieldErrors:undefined,targets,
                     message:uncertain?"登録結果を確認できませんでした。詳細の追客情報で登録状況を確認してください。":failure.message});
             }
         });
+        el("load-back-link").hidden = true;
         form.hidden=false;
         save.disabled=false;
     } catch(e) {
@@ -68,5 +71,10 @@ async function initFollowupForm() {
         el("load-error").focus();
     } finally {el("load-status").textContent="";}
 }
+
+// ブラウザの戻る操作で保存前のフォームを復元しない。
+window.addEventListener("pageshow", event => {
+    if (event.persisted) window.location.reload();
+});
 
 initFollowupForm();

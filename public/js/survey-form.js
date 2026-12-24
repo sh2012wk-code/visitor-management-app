@@ -61,12 +61,14 @@ async function initSurveyForm() {
             const release = beginFormSubmission(form,save);
             if (!release) return;
             let failure;
+            let navigating = false;
             try {
                 const result = await requestApi(`/api/visitors/${visitorId}/survey`,{method:editing?"PUT":"POST",body:data});
                 window.alert(result.message);
                 window.location.assign(returnUrl);
+                navigating = true;
             } catch(e) { failure=e; }
-            finally { release(); }
+            finally { if (!navigating) release(); }
             if (failure) {
                 const uncertain = !(failure instanceof ApiError) || ["network","invalid_response"].includes(failure.kind);
                 const message = uncertain ? "保存結果を確認できませんでした。詳細画面で登録状況を確認してください。" :
@@ -74,6 +76,7 @@ async function initSurveyForm() {
                 renderFormErrors(form,formError,{fieldErrors:failure instanceof ApiError?failure.fieldErrors:undefined,message,targets});
             }
         });
+        el("load-back-link").hidden = true;
         form.hidden=false;
         save.disabled=false;
     } catch(e) {
@@ -81,5 +84,10 @@ async function initSurveyForm() {
         el("load-error").focus();
     } finally { el("load-status").textContent=""; }
 }
+
+// ブラウザの戻る操作で保存前のフォームを復元しない。
+window.addEventListener("pageshow", event => {
+    if (event.persisted) window.location.reload();
+});
 
 initSurveyForm();

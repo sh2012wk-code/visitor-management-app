@@ -108,19 +108,23 @@ async function initVisitorDetail() {
             deleteButton.disabled=true;
             dateSave.disabled=true;
             deleteButton.textContent="削除中...";
+            let navigating = false;
             el("delete-error").textContent="";
             try {
                 const result=await requestApi(`/api/visitors/${visitorId}`,{method:"DELETE"});
                 window.alert(result.message);
                 window.location.assign("/");
+                navigating = true;
             } catch(e) {
                 el("delete-error").textContent=e instanceof ApiError&&e.kind==="api"?e.message:"削除結果を確認できませんでした。一覧画面で確認してください。";
                 el("delete-error").focus();
             } finally {
-                busy=false;
-                deleteButton.disabled=false;
-                dateSave.disabled=false;
-                deleteButton.textContent="削除";
+                if (!navigating) {
+                    busy=false;
+                    deleteButton.disabled=false;
+                    dateSave.disabled=false;
+                    deleteButton.textContent="削除";
+                }
             }
         });
         showTab(getDetailTab());
@@ -130,5 +134,10 @@ async function initVisitorDetail() {
         el("load-error").focus();
     } finally {el("load-status").textContent="";}
 }
+
+// 戻る操作時に以前のデータを表示し続けない。
+window.addEventListener("pageshow", event => {
+    if (event.persisted) window.location.reload();
+});
 
 initVisitorDetail();

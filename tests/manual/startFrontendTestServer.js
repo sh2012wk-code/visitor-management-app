@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
+const path = require("node:path");
 
 const { createApp } = require("../../app");
 
@@ -158,6 +159,15 @@ async function startFrontendTestServer() {
         seedFrontendTestData(db);
 
         const app = createApp(db);
+
+        // 画面テスト専用ページはインメモリDBの起動時のみ配信する。
+        app.get("/__test/frontend", (req, res) => {
+            res.sendFile(path.join(__dirname, "frontendSmoke.html"));
+        });
+
+        app.get("/__test/frontend.js", (req, res) => {
+            res.sendFile(path.join(__dirname, "frontendSmoke.js"));
+        });
 
         // 開発用DBのモジュールが読み込まれていないこと
         assert.equal(

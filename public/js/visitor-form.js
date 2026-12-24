@@ -89,6 +89,7 @@ async function initVisitorForm() {
         if (!release) return;
         submitting = true;
         let result, failure;
+        let navigating = false;
         const path = visitorId === null ? "/api/visitors" : `/api/visitors/${visitorId}`;
         const method = visitorId === null ? "POST" : "PUT";
         try {
@@ -102,11 +103,14 @@ async function initVisitorForm() {
             const url = buildVisitorUrl("/visitor-detail.html", result.id);
             window.alert(result.message);
             window.location.assign(url);
+            navigating = true;
         } catch (e) {
             failure = e;
         } finally {
-            release();
-            submitting = false;
+            if (!navigating) {
+                release();
+                submitting = false;
+            }
         }
         if (failure) {
             const uncertain = !(failure instanceof ApiError) || ["network","invalid_response"].includes(failure.kind);
@@ -172,6 +176,7 @@ async function initVisitorForm() {
         updateCounters.forEach(update => update());
         el("cancel-button").addEventListener("click", () => window.location.assign(returnUrl));
         form.addEventListener("submit", submit);
+        el("load-back-link").hidden = true;
         form.hidden = false;
         save.disabled = false;
     } catch (e) {
@@ -181,5 +186,10 @@ async function initVisitorForm() {
         el("load-status").textContent = "";
     }
 }
+
+// ブラウザの戻る操作で保存前のフォームを復元しない。
+window.addEventListener("pageshow", event => {
+    if (event.persisted) window.location.reload();
+});
 
 initVisitorForm();

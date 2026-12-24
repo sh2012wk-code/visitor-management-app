@@ -130,4 +130,9 @@ async function initVisitorList() {
     void loadSummary();
 }
 
+// 戻る操作時に以前のデータを表示し続けない。
+window.addEventListener("pageshow", event => {
+    if (event.persisted) window.location.reload();
+});
+
 initVisitorList();
