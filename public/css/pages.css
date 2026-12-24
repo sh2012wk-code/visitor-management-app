@@ -323,3 +323,40 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* 入力欄はラベル直下に揃え、補足説明は入力欄の下に配置する。 */
+.app-page .form-group > :is(
+    input:not([type]),
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="date"],
+    input[type="month"],
+    input[type="search"],
+    select
+) {
+    min-height: 3rem;
+    height: 3rem;
+    line-height: 1.5;
+}
+
+/* 一覧の詳細操作は主操作より控えめなアウトライン型にする。 */
+.app-page .visitor-table .detail-link {
+    min-width: 72px;
+    min-height: 36px;
+    padding: 5px 12px;
+    border-color: var(--color-primary);
+    background-color: var(--color-white);
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.app-page .visitor-table .detail-link:hover {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+.app-page .visitor-table th:last-child,
+.app-page .visitor-table td:last-child:not(.empty-message) {
+    text-align: center;
+}

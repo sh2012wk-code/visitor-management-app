@@ -11,7 +11,7 @@
 <body class="app-page">
     <header><h1>見学者管理システム</h1></header>
     <main class="form-page">
-        <div class="page-header"><h2 id="page-title">見学者新規登録</h2><a id="load-back-link" class="button button-secondary" href="/">一覧へ戻る</a></div>
+        <div class="page-header"><h2 id="page-title">見学者新規登録</h2><button type="button" id="load-back-link" form="visitor-form" class="button-secondary">一覧へ戻る</button></div>
         <p id="load-status" class="status-message" role="status">読み込み中...</p>
         <p id="load-error" class="form-error" role="alert" tabindex="-1"></p>
         <form id="visitor-form" class="record-form" novalidate hidden>
@@ -21,20 +21,20 @@
                 <h3>基本情報</h3>
                 <div class="form-group">
                     <label for="name">氏名 <span class="required-mark">＊</span></label>
-                    <p id="name-hint" class="field-hint">50文字以内</p>
                     <input type="text" id="name" name="name" required aria-describedby="name-hint name-error">
+                    <p id="name-hint" class="field-hint">50文字以内</p>
                     <p id="name-error" class="field-error"></p>
                 </div>
                 <div class="form-group">
                     <label for="name-kana">フリガナ</label>
-                    <p id="name-kana-hint" class="field-hint">100文字以内</p>
                     <input type="text" id="name-kana" name="name_kana" aria-describedby="name-kana-hint name-kana-error">
+                    <p id="name-kana-hint" class="field-hint">100文字以内</p>
                     <p id="name-kana-error" class="field-error"></p>
                 </div>
                 <div class="form-group">
                     <label for="gender">性別</label>
-                    <p id="gender-hint" class="field-hint">30文字以内</p>
                     <input type="text" id="gender" name="gender" aria-describedby="gender-hint gender-error">
+                    <p id="gender-hint" class="field-hint">30文字以内</p>
                     <p id="gender-error" class="field-error"></p>
                 </div>
                 <div class="form-group">
@@ -44,20 +44,20 @@
                 </div>
                 <div class="form-group">
                     <label for="phone">電話番号</label>
-                    <p id="phone-hint" class="field-hint">20文字以内</p>
                     <input type="tel" id="phone" name="phone" aria-describedby="phone-hint phone-error">
+                    <p id="phone-hint" class="field-hint">20文字以内</p>
                     <p id="phone-error" class="field-error"></p>
                 </div>
                 <div class="form-group">
                     <label for="email">メールアドレス</label>
-                    <p id="email-hint" class="field-hint">254文字以内</p>
                     <input type="email" id="email" name="email" aria-describedby="email-hint email-error">
+                    <p id="email-hint" class="field-hint">254文字以内</p>
                     <p id="email-error" class="field-error"></p>
                 </div>
                 <div class="form-group full-width">
                     <label for="address">住所</label>
-                    <p id="address-hint" class="field-hint">300文字以内</p>
                     <input type="text" id="address" name="address" aria-describedby="address-hint address-error">
+                    <p id="address-hint" class="field-hint">300文字以内</p>
                     <p id="address-error" class="field-error"></p>
                 </div>
             </section>
@@ -65,8 +65,8 @@
                 <h3>障害関連情報</h3>
                 <div class="form-group full-width">
                     <label for="disability-name">障害名</label>
-                    <p id="disability-name-hint" class="field-hint">200文字以内</p>
                     <input type="text" id="disability-name" name="disability_name" aria-describedby="disability-name-hint disability-name-error">
+                    <p id="disability-name-hint" class="field-hint">200文字以内</p>
                     <p id="disability-name-error" class="field-error"></p>
                 </div>
                 <fieldset class="full-width" id="certificates-group">
@@ -128,8 +128,8 @@
                 </div>
                 <div class="form-group">
                     <label for="staff-name">担当者 <span class="required-mark">＊</span></label>
-                    <p id="staff-name-hint" class="field-hint">50文字以内</p>
                     <input type="text" id="staff-name" name="staff_name" required aria-describedby="staff-name-hint staff-name-error">
+                    <p id="staff-name-hint" class="field-hint">50文字以内</p>
                     <p id="staff-name-error" class="field-error"></p>
                 </div>
                 <div class="form-group">

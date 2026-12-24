@@ -19,6 +19,14 @@ async function initFrontendSmoke() {
         input.value=value;
         input.dispatchEvent(new (win().Event)("input",{bubbles:true}));
     }
+    // 2列表示時に左右の入力欄の上端と高さが揃っているか確認する。
+    function checkAligned(leftId,rightId) {
+        if (doc().documentElement.clientWidth <= 700) return;
+        const left=el(leftId).getBoundingClientRect();
+        const right=el(rightId).getBoundingClientRect();
+        check(left.height>0&&right.height>0&&Math.abs(left.top-right.top)<=1&&Math.abs(left.height-right.height)<=1,
+            `入力欄の位置・高さが不一致: ${leftId} / ${rightId}`);
+    }
     function choose(id,checked) {
         const input=el(id);
         input.checked=checked;
@@ -79,7 +87,10 @@ async function initFrontendSmoke() {
             check(el("create-button").getAttribute("href")==="/visitor-form.html","新規URL");
             check(el("visitor-table-body").rows[0].querySelector("a").getAttribute("href")==="/visitor-detail.html?id=2","詳細URL");
             check(el("visitor-table-body").rows[0].cells[5].textContent==="―","未入力の表示");
-            pass("一覧・集計・順序・7列・リンク・未入力");
+            checkAligned("keyword","visit-date");
+            const detailLink=el("visitor-table-body").rows[0].querySelector("a");
+            check(detailLink.classList.contains("detail-link")&&win().getComputedStyle(detailLink).textDecorationLine==="none","詳細リンクのボタン表示");
+            pass("一覧・集計・順序・7列・リンク・未入力・入力欄整列");
             await search("利用者A","",1);
             await search("テストリヨウシャビー","",1);
             await search("テスト担当者A","",2);
@@ -118,6 +129,12 @@ async function initFrontendSmoke() {
             await search("","",3);
             pass("検索エラー・連続検索・通信失敗模擬・再取得");
             await go("/visitor-form.html",()=>visible("visitor-form")&&!el("save-button").disabled);
+            checkAligned("gender","birth-date");
+            checkAligned("actual-visit-date","staff-name");
+            check(visible("load-back-link")&&el("load-back-link").form===el("visitor-form"),"新規登録画面の戻るボタン");
+            el("load-back-link").click();
+            await waitFor(()=>win().location.pathname==="/"&&listReady(),"上部の一覧へ戻る操作");
+            await go("/visitor-form.html",()=>visible("visitor-form")&&!el("save-button").disabled);
             el("visitor-form").requestSubmit();
             await waitFor(()=>el("name-error").textContent!=="","必須入力");
             set("name",testName);set("staff-name","自動テスト担当者");
@@ -139,7 +156,7 @@ async function initFrontendSmoke() {
             const saved=await api(`/api/visitors/${createdId}`);
             check(saved.visitor.name===testName&&saved.visitor.certificates.length===1&&saved.visitor.certificates[0].certificate_type==="療育手帳","新規保存内容");
             check(el("visitor-name").textContent===testName&&!el("visitor-name").querySelector("em"),"HTMLが実行された");
-            pass("見学者登録・必須・手帳・条件付き必須・安全な表示");
+            pass("見学者登録・戻る操作・入力欄整列・必須・手帳・安全な表示");
             await go("/visitor-form.html",()=>visible("visitor-form")&&!el("save-button").disabled);
             set("name",testName);set("staff-name","自動テスト担当者");
             dialogs(false);el("visitor-form").requestSubmit();
@@ -158,6 +175,7 @@ async function initFrontendSmoke() {
             check(visible("survey-panel")&&el("basic-panel").hidden,"アンケートタブ");
             el("survey-link").click();
             await formReady("survey-form");
+            checkAligned("response-date","desired-income");
             check(el("response-date").value===today,"回答日初期値");
             choose("employment-0",true);choose("employment-2",true);
             set("referral-source","紹介");set("desired-income","月給20万円");
@@ -171,7 +189,7 @@ async function initFrontendSmoke() {
             await detailReady(createdId,"survey");
             detail=await api(`/api/visitors/${createdId}`);
             check(detail.survey.employment_types.join(",")==="正社員"&&detail.survey.referral_source===null,"アンケート更新");
-            pass("アンケート登録・更新・タブ復帰");
+            pass("アンケート登録・入力欄整列・更新・タブ復帰");
             el("followup-tab").click();
             check(visible("followup-panel")&&el("survey-panel").hidden,"追客タブ");
             set("next-followup-date",today);el("followup-date-form").requestSubmit();

@@ -24,6 +24,12 @@ async function initVisitorForm() {
     let returnUrl = "/";
     let submitting = false;
 
+    // フォーム外の戻るボタンも送信中は共通処理で無効化する。
+    const backButton = el("load-back-link");
+    backButton.addEventListener("click", () => {
+        if (!submitting) window.location.assign(returnUrl);
+    });
+
     function toggleCertificate(cert) {
         cert.details.hidden = !cert.selected.checked;
         cert.grade.disabled = !cert.selected.checked;
@@ -129,9 +135,10 @@ async function initVisitorForm() {
         field("actual_visit_date").max = today;
         certs.forEach(c => { c.month.max = getCurrentMonthJst(); });
         if (visitorId !== null) {
-            returnUrl = buildVisitorUrl("/visitor-detail.html", visitorId);
             const { visitor } = await requestApi(`/api/visitors/${visitorId}`);
             if (!visitor || !Array.isArray(visitor.certificates)) throw new Error("詳細情報の形式が正しくありません。");
+            returnUrl = buildVisitorUrl("/visitor-detail.html", visitorId);
+            backButton.textContent = "詳細へ戻る";
             el("page-title").textContent = "見学者編集";
             el("edit-id").textContent = `見学者ID：${visitorId}`;
             el("edit-id").hidden = false;
@@ -176,7 +183,6 @@ async function initVisitorForm() {
         updateCounters.forEach(update => update());
         el("cancel-button").addEventListener("click", () => window.location.assign(returnUrl));
         form.addEventListener("submit", submit);
-        el("load-back-link").hidden = true;
         form.hidden = false;
         save.disabled = false;
     } catch (e) {

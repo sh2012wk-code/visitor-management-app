@@ -46,6 +46,7 @@ async function initVisitorList() {
             const cell = document.createElement("td");
             const link = document.createElement("a");
             link.href = buildVisitorUrl("/visitor-detail.html", visitor.id);
+            link.className = "button detail-link";
             link.textContent = "詳細";
             link.setAttribute("aria-label", `${visitor.name}の詳細`);
             cell.append(link);
